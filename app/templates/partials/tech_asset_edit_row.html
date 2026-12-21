@@ -1,0 +1,58 @@
+<tr id="tech-asset-{{ asset.id }}" class="bg-slate-50 align-top">
+  <td colspan="5" class="px-4 py-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+      <div><label class="block text-slate-500 mb-1">Name *</label>
+        <input type="text" name="name" required value="{{ asset.name }}" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+      <div><label class="block text-slate-500 mb-1">Category *</label>
+        <select name="category" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5">
+          {% for cat in TECH_CATEGORIES %}<option value="{{ cat }}" {% if asset.category == cat %}selected{% endif %}>{{ cat }}</option>{% endfor %}
+        </select></div>
+      <div><label class="block text-slate-500 mb-1">Location *</label>
+        <select name="location" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5">
+          {% for loc in TECH_LOCATIONS %}<option value="{{ loc }}" {% if asset.location == loc %}selected{% endif %}>{{ loc }}</option>{% endfor %}
+        </select></div>
+      <div><label class="block text-slate-500 mb-1">Make</label>
+        <input type="text" name="make" value="{{ asset.make or '' }}" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+      <div><label class="block text-slate-500 mb-1">Model</label>
+        <input type="text" name="model" value="{{ asset.model or '' }}" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+      <div><label class="block text-slate-500 mb-1">Serial Number</label>
+        <input type="text" name="serial_number" value="{{ asset.serial_number or '' }}" class="w-full font-mono bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+      <div><label class="block text-slate-500 mb-1">IP Address</label>
+        <input type="text" name="ip_address" value="{{ asset.ip_address or '' }}" class="w-full font-mono bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+      <div><label class="block text-slate-500 mb-1">Internal DNS</label>
+        <input type="text" name="internal_dns" value="{{ asset.internal_dns or '' }}" class="w-full font-mono bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+      <div><label class="block text-slate-500 mb-1">Tailscale IP</label>
+        <input type="text" name="tailscale_ip" value="{{ asset.tailscale_ip or '' }}" class="w-full font-mono bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+      <div><label class="block text-slate-500 mb-1">Tailscale DNS</label>
+        <input type="text" name="tailscale_dns" value="{{ asset.tailscale_dns or '' }}" class="w-full font-mono bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+      <div><label class="block text-slate-500 mb-1">MAC Address</label>
+        <input type="text" name="mac_address" value="{{ asset.mac_address or '' }}" class="w-full font-mono bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+      <div><label class="block text-slate-500 mb-1">OS</label>
+        <input type="text" name="os" value="{{ asset.os or '' }}" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+      <div><label class="block text-slate-500 mb-1">CPU</label>
+        <input type="text" name="cpu" value="{{ asset.cpu or '' }}" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+      <div><label class="block text-slate-500 mb-1">RAM</label>
+        <input type="text" name="ram" value="{{ asset.ram or '' }}" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+      <div><label class="block text-slate-500 mb-1">Disk</label>
+        <input type="text" name="disk" value="{{ asset.disk or '' }}" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+      <div><label class="block text-slate-500 mb-1">Add Attachments</label>
+        <input type="file" name="add_attachments" multiple class="w-full text-[11px]" /></div>
+      <div class="sm:col-span-2 lg:col-span-3"><label class="block text-slate-500 mb-1">Notes</label>
+        <textarea name="notes" rows="2" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5">{{ asset.notes or '' }}</textarea></div>
+      <div class="flex items-end pb-1">
+        <label class="inline-flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" name="archived" value="true" {% if asset.archived %}checked{% endif %} class="rounded border-slate-400" />
+          <span>Archived</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="mt-3 pt-3 border-t border-slate-200 flex justify-end gap-2">
+      <button type="button" hx-get="/assets/tech/{{ asset.id }}/row" hx-target="#tech-asset-{{ asset.id }}" hx-swap="outerHTML"
+              class="px-3 py-1.5 rounded text-xs border border-slate-300">Cancel</button>
+      <button type="button" hx-put="/assets/tech/{{ asset.id }}" hx-include="#tech-asset-{{ asset.id }} [name]" hx-encoding="multipart/form-data"
+              hx-target="#tech-asset-{{ asset.id }}" hx-swap="outerHTML"
+              class="px-3 py-1.5 rounded text-xs bg-sky-600 hover:bg-sky-500 text-white font-medium">Save Changes</button>
+    </div>
+  </td>
+</tr>

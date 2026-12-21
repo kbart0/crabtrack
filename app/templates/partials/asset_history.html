@@ -1,0 +1,49 @@
+<details class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs">
+  <summary class="font-medium text-slate-700 cursor-pointer select-none">
+    History ({{ history|length }})
+  </summary>
+  {% if history %}
+    <div class="mt-3 space-y-2.5">
+      {% for entry in history %}
+        <div class="bg-white border border-slate-200 rounded-md p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold uppercase tracking-wide text-[10px] px-1.5 py-0.5 rounded
+              {% if entry.action == 'created' %}bg-emerald-50 text-emerald-700 border border-emerald-200
+              {% elif entry.action == 'archived' %}bg-amber-50 text-amber-700 border border-amber-200
+              {% elif entry.action == 'unarchived' %}bg-sky-50 text-sky-700 border border-sky-200
+              {% else %}bg-slate-100 text-slate-700 border border-slate-200{% endif %}">
+              {{ entry.action }}
+            </span>
+            <span class="font-mono text-[11px] text-slate-500">{{ entry.timestamp }}</span>
+          </div>
+
+          {% if entry.action == 'created' %}
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 pt-1 border-t border-slate-100">
+              {% for label, val in entry.data.items() %}
+                <div class="flex justify-between gap-2">
+                  <dt class="text-slate-500">{{ label }}</dt>
+                  <dd class="text-slate-800 font-medium text-right break-all">{{ val }}</dd>
+                </div>
+              {% endfor %}
+            </dl>
+          {% else %}
+            <ul class="space-y-1 pt-1 border-t border-slate-100">
+              {% for label, diff in entry.data.items() %}
+                <li class="flex flex-wrap items-baseline justify-between gap-2">
+                  <span class="text-slate-600 font-medium">{{ label }}</span>
+                  <span class="font-mono text-[11px] text-slate-700">
+                    <span class="line-through text-rose-600">{{ diff.old }}</span>
+                    <span class="mx-1 text-slate-400">-&gt;</span>
+                    <span class="text-emerald-700">{{ diff.new }}</span>
+                  </span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="mt-2 text-slate-500">No history recorded yet.</p>
+  {% endif %}
+</details>

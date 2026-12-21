@@ -1,0 +1,87 @@
+<tr id="home-asset-{{ asset.id }}" class="bg-slate-50 align-top">
+  <td colspan="5" class="px-4 py-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+      <div><label class="block text-slate-500 mb-1">Name *</label>
+        <input type="text" name="name" required value="{{ asset.name }}" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+      <div><label class="block text-slate-500 mb-1">Category *</label>
+        <select name="category" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5">
+          {% for cat in HOME_CATEGORIES %}<option value="{{ cat }}" {% if asset.category == cat %}selected{% endif %}>{{ cat }}</option>{% endfor %}
+        </select></div>
+      <div><label class="block text-slate-500 mb-1">Location *</label>
+        <select name="location" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5">
+          {% for loc in HOME_LOCATIONS %}<option value="{{ loc }}" {% if asset.location == loc %}selected{% endif %}>{{ loc }}</option>{% endfor %}
+        </select></div>
+      <div><label class="block text-slate-500 mb-1">Style</label>
+        <input type="text" name="style" value="{{ asset.style or '' }}" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+
+      <div><label class="block text-slate-500 mb-1">Make</label>
+        <input type="text" name="make" value="{{ asset.make or '' }}" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+      <div><label class="block text-slate-500 mb-1">Model</label>
+        <input type="text" name="model" value="{{ asset.model or '' }}" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+      <div><label class="block text-slate-500 mb-1">Serial Number</label>
+        <input type="text" name="serial_number" value="{{ asset.serial_number or '' }}" class="w-full font-mono bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+      <div><label class="block text-slate-500 mb-1">Reference URL</label>
+        <input type="url" name="url" value="{{ asset.url or '' }}" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+
+      <div><label class="block text-slate-500 mb-1">Purchased From</label>
+        <input type="text" name="purchased_from" value="{{ asset.purchased_from or '' }}" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+      <div><label class="block text-slate-500 mb-1">Purchase Price ($)</label>
+        <input type="number" step="0.01" name="purchase_price" value="{{ '%.2f'|format(asset.purchase_price) if asset.purchase_price is not none else '' }}" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+      <div><label class="block text-slate-500 mb-1">Purchase Date</label>
+        <input type="date" name="purchase_date" value="{{ asset.purchase_date.isoformat() if asset.purchase_date else '' }}" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5" /></div>
+      <div class="flex items-end pb-1">
+        <label class="inline-flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" name="lifetime_warranty" value="true" {% if asset.lifetime_warranty %}checked{% endif %}
+                 onchange="toggleWarrantyExpiry(this, 'home-edit-warranty-wrap-{{ asset.id }}')"
+                 class="rounded border-slate-400" />
+          <span>Lifetime warranty</span>
+        </label>
+      </div>
+
+      <div id="home-edit-warranty-wrap-{{ asset.id }}" class="{% if asset.lifetime_warranty %}hidden{% endif %}">
+        <label class="block text-slate-500 mb-1">Warranty Expires</label>
+        <input type="date" name="warranty_expires" value="{{ asset.warranty_expires.isoformat() if asset.warranty_expires else '' }}" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5" />
+      </div>
+      <div class="sm:col-span-2 lg:col-span-3"><label class="block text-slate-500 mb-1">Warranty Details</label>
+        <textarea name="warranty_details" rows="2" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5">{{ asset.warranty_details or '' }}</textarea></div>
+
+      <div class="sm:col-span-2"><label class="block text-slate-500 mb-1">Notes</label>
+        <textarea name="notes" rows="2" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5">{{ asset.notes or '' }}</textarea></div>
+      <div><label class="block text-slate-500 mb-1">Add Photos</label>
+        <input type="file" name="add_photos" multiple accept="image/*" class="w-full text-[11px]" /></div>
+      <div><label class="block text-slate-500 mb-1">Add Attachments</label>
+        <input type="file" name="add_attachments" multiple class="w-full text-[11px]" /></div>
+
+      {% if asset.photos %}
+        <div class="sm:col-span-2 lg:col-span-4">
+          <div class="text-slate-500 mb-1.5">Current Photos ({{ asset.photos|length }})</div>
+          <div class="flex flex-wrap gap-2.5">
+            {% for photo in asset.photos %}
+              <div id="home-photo-{{ photo.id }}" class="relative w-20 h-20 rounded-lg overflow-hidden border border-slate-300">
+                <img src="/uploads/{{ photo.filename }}" alt="{{ photo.caption or asset.name }}" class="w-full h-full object-cover" />
+                <button type="button" hx-delete="/assets/home/{{ asset.id }}/photos/{{ photo.id }}" hx-target="#home-photo-{{ photo.id }}" hx-swap="outerHTML"
+                        hx-confirm="Delete this photo permanently?"
+                        class="absolute top-1 right-1 w-5 h-5 rounded-full bg-slate-950/85 border border-rose-500/60 text-rose-300 hover:bg-rose-600 hover:text-white text-[11px] flex items-center justify-center">&times;</button>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="sm:col-span-2 lg:col-span-4">
+        <label class="inline-flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" name="archived" value="true" {% if asset.archived %}checked{% endif %} class="rounded border-slate-400" />
+          <span>Archived</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="mt-3 pt-3 border-t border-slate-200 flex justify-end gap-2">
+      <button type="button" hx-get="/assets/home/{{ asset.id }}/row" hx-target="#home-asset-{{ asset.id }}" hx-swap="outerHTML"
+              class="px-3 py-1.5 rounded text-xs border border-slate-300">Cancel</button>
+      <button type="button" hx-put="/assets/home/{{ asset.id }}" hx-include="#home-asset-{{ asset.id }} [name]" hx-encoding="multipart/form-data"
+              hx-target="#home-asset-{{ asset.id }}" hx-swap="outerHTML"
+              class="px-3 py-1.5 rounded text-xs bg-amber-600 hover:bg-amber-500 text-white font-medium">Save Changes</button>
+    </div>
+  </td>
+</tr>

@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% block title %}Crab Track{% endblock %}
+
+{% block content %}
+<header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight">Crab Lab Tracker</h1>
+    <p class="text-sm text-slate-500">v1.0</p>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <!-- Show Archived Slider Toggle -->
+    <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+      <input
+        type="checkbox"
+        id="include-archived-toggle"
+        name="include_archived"
+        value="true"
+        {% if include_archived %}checked{% endif %}
+        class="sr-only peer"
+        onchange="refreshActiveTab(); syncCsvLink();"
+      />
+      <div class="relative w-10 h-5 bg-slate-300 rounded-full peer peer-checked:bg-emerald-500 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:after:translate-x-5"></div>
+      <span class="text-xs font-medium text-slate-700">Show Archived</span>
+    </label>
+
+    <!-- Single Context-Aware CSV Export Button -->
+    <a id="export-csv-btn"
+       href="/assets/{{ active_tab }}/export.csv{% if include_archived %}?include_archived=true{% endif %}"
+       class="px-3 py-1.5 rounded-lg text-xs font-medium border border-emerald-600/40 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition">
+      Export CSV
+    </a>
+  </div>
+</header>
+
+<!-- Domain Tabs -->
+<div class="flex items-center gap-2 border-b border-slate-200 mb-5">
+  <button id="tab-btn-home" type="button" onclick="switchTab('home')"
+          class="px-4 py-2 text-sm font-medium border-b-2 transition">
+    Home Assets
+  </button>
+  <button id="tab-btn-tech" type="button" onclick="switchTab('tech')"
+          class="px-4 py-2 text-sm font-medium border-b-2 transition">
+    Tech Assets
+  </button>
+</div>
+
+<!-- HOME PANEL -->
+<section id="panel-home" class="{% if active_tab != 'home' %}hidden{% endif %} space-y-4">
+  <div id="home-filters" class="flex flex-col sm:flex-row gap-3">
+    <input type="hidden" id="home-sort" name="sort" value="{{ sort if active_tab == 'home' else 'name' }}" />
+    <input type="hidden" id="home-dir" name="dir" value="{{ dir if active_tab == 'home' else 'asc' }}" />
+    <input type="text" name="q" value="{{ q }}" placeholder="Search home assets..."
+           hx-get="/assets/home" hx-trigger="keyup changed delay:250ms"
+           hx-include="#home-filters, #include-archived-toggle" hx-target="#home-table-container"
+           class="flex-1 px-3 py-2 rounded-lg text-sm bg-white border border-slate-300" />
+    <select name="category"
+            hx-get="/assets/home" hx-trigger="change"
+            hx-include="#home-filters, #include-archived-toggle" hx-target="#home-table-container"
+            class="px-3 py-2 rounded-lg text-sm bg-white border border-slate-300">
+      <option value="">All Categories</option>
+      {% for cat in HOME_CATEGORIES %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}
+    </select>
+    <select name="location"
+            hx-get="/assets/home" hx-trigger="change"
+            hx-include="#home-filters, #include-archived-toggle" hx-target="#home-table-container"
+            class="px-3 py-2 rounded-lg text-sm bg-white border border-slate-300">
+      <option value="">All Locations</option>
+      {% for loc in HOME_LOCATIONS %}<option value="{{ loc }}">{{ loc }}</option>{% endfor %}
+    </select>
+  </div>
+
+  <details class="bg-white border border-slate-200 rounded-lg p-4">
+    <summary class="text-sm font-medium cursor-pointer text-amber-600">+ Add Home Asset</summary>
+    <form hx-post="/assets/home" hx-target="#home-asset-tbody" hx-swap="afterbegin"
+          hx-encoding="multipart/form-data" hx-on::after-request="this.reset(); toggleWarrantyExpiry(this.querySelector('[name=lifetime_warranty]'), 'home-add-warranty-wrap');"
+          class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+      <input name="name" required placeholder="Name *" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
+      <select name="category" required class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300">
+        {% for cat in HOME_CATEGORIES %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}
+      </select>
+      <select name="location" required class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300">
+        {% for loc in HOME_LOCATIONS %}<option value="{{ loc }}">{{ loc }}</option>{% endfor %}
+      </select>
+      <input name="style" placeholder="Style" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
+      <input name="make" placeholder="Make" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
+      <input name="model" placeholder="Model" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
+      <input name="serial_number" placeholder="Serial Number" class="px-2.5 py-2 rounded font-mono bg-slate-50 border border-slate-300" />
+      <input name="url" type="url" placeholder="Reference URL" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
+      <input name="purchased_from" placeholder="Purchased from" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
+      <input name="purchase_price" type="number" step="0.01" placeholder="Purchase price ($)" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
+      <div>
+        <label class="block text-[10px] text-slate-500 mb-0.5">Purchase Date</label>
+        <input name="purchase_date" type="date" class="w-full px-2.5 py-1.5 rounded bg-slate-50 border border-slate-300" />
+      </div>
+      <div class="flex items-end gap-2 pb-1">
+        <label class="inline-flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" name="lifetime_warranty" value="true"
+                 onchange="toggleWarrantyExpiry(this, 'home-add-warranty-wrap')"
+                 class="rounded border-slate-400" />
+          <span>Lifetime warranty</span>
+        </label>
+      </div>
+      <div id="home-add-warranty-wrap">
+        <label class="block text-[10px] text-slate-500 mb-0.5">Warranty Expires</label>
+        <input name="warranty_expires" type="date" class="w-full px-2.5 py-1.5 rounded bg-slate-50 border border-slate-300" />
+      </div>
+      <textarea name="warranty_details" rows="2" placeholder="Warranty details..." class="sm:col-span-2 lg:col-span-3 px-2.5 py-2 rounded bg-slate-50 border border-slate-300"></textarea>
+      <textarea name="notes" rows="2" placeholder="Notes..." class="sm:col-span-2 px-2.5 py-2 rounded bg-slate-50 border border-slate-300"></textarea>
+      <div>
+        <label class="block text-[10px] text-slate-500 mb-0.5">Photos</label>
+        <input type="file" name="photos" multiple accept="image/*" class="w-full text-[11px]" />
+      </div>
+      <div>
+        <label class="block text-[10px] text-slate-500 mb-0.5">Attachments</label>
+        <input type="file" name="attachments" multiple class="w-full text-[11px]" />
+      </div>
+      <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
+        <button type="submit" class="px-4 py-2 rounded bg-amber-600 hover:bg-amber-500 text-white font-medium">Save Home Asset</button>
+      </div>
+    </form>
+  </details>
+
+  <div id="home-table-container">
+    {% set assets = home_assets %}
+    {% include "partials/home_asset_table.html" %}
+  </div>
+</section>
+
+<!-- TECH PANEL -->
+<section id="panel-tech" class="{% if active_tab != 'tech' %}hidden{% endif %} space-y-4">
+  <div id="tech-filters" class="flex flex-col sm:flex-row gap-3">
+    <input type="hidden" id="tech-sort" name="sort" value="{{ sort if active_tab == 'tech' else 'name' }}" />
+    <input type="hidden" id="tech-dir" name="dir" value="{{ dir if active_tab == 'tech' else 'asc' }}" />
+    <input type="text" name="q" value="{{ q }}" placeholder="Search tech assets..."
+           hx-get="/assets/tech" hx-trigger="keyup changed delay:250ms"
+           hx-include="#tech-filters, #include-archived-toggle" hx-target="#tech-table-container"
+           class="flex-1 px-3 py-2 rounded-lg text-sm bg-white border border-slate-300" />
+    <select name="category"
+            hx-get="/assets/tech" hx-trigger="change"
+            hx-include="#tech-filters, #include-archived-toggle" hx-target="#tech-table-container"
+            class="px-3 py-2 rounded-lg text-sm bg-white border border-slate-300">
+      <option value="">All Categories</option>
+      {% for cat in TECH_CATEGORIES %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}
+    </select>
+    <select name="location"
+            hx-get="/assets/tech" hx-trigger="change"
+            hx-include="#tech-filters, #include-archived-toggle" hx-target="#tech-table-container"
+            class="px-3 py-2 rounded-lg text-sm bg-white border border-slate-300">
+      <option value="">All Locations</option>
+      {% for loc in TECH_LOCATIONS %}<option value="{{ loc }}">{{ loc }}</option>{% endfor %}
+    </select>
+  </div>
+
+  <details class="bg-white border border-slate-200 rounded-lg p-4">
+    <summary class="text-sm font-medium cursor-pointer text-sky-600">+ Add Tech Asset</summary>
+    <form hx-post="/assets/tech" hx-target="#tech-asset-tbody" hx-swap="afterbegin"
+          hx-encoding="multipart/form-data" hx-on::after-request="this.reset()"
+          class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+      <input name="name" required placeholder="Hostname / Name *" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
+      <select name="category" required class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300">
+        {% for cat in TECH_CATEGORIES %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}
+      </select>
+      <select name="location" required class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300">
+        {% for loc in TECH_LOCATIONS %}<option value="{{ loc }}">{{ loc }}</option>{% endfor %}
+      </select>
+      <input name="make" placeholder="Make" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
+      <input name="model" placeholder="Model" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
+      <input name="serial_number" placeholder="Serial Number" class="px-2.5 py-2 rounded font-mono bg-slate-50 border border-slate-300" />
+      <input name="ip_address" placeholder="IP Address" class="px-2.5 py-2 rounded font-mono bg-slate-50 border border-slate-300" />
+      <input name="internal_dns" placeholder="Internal DNS" class="px-2.5 py-2 rounded font-mono bg-slate-50 border border-slate-300" />
+      <input name="tailscale_ip" placeholder="Tailscale IP" class="px-2.5 py-2 rounded font-mono bg-slate-50 border border-slate-300" />
+      <input name="tailscale_dns" placeholder="Tailscale DNS" class="px-2.5 py-2 rounded font-mono bg-slate-50 border border-slate-300" />
+      <input name="mac_address" placeholder="MAC Address" class="px-2.5 py-2 rounded font-mono bg-slate-50 border border-slate-300" />
+      <input name="os" placeholder="OS" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
+      <input name="cpu" placeholder="CPU" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
+      <input name="ram" placeholder="RAM" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
+      <input name="disk" placeholder="Disk" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
+      <div>
+        <label class="block text-[10px] text-slate-500 mb-0.5">Attachments</label>
+        <input type="file" name="attachments" multiple class="w-full text-[11px]" />
+      </div>
+      <textarea name="notes" rows="2" placeholder="Notes..." class="sm:col-span-2 lg:col-span-4 px-2.5 py-2 rounded bg-slate-50 border border-slate-300"></textarea>
+      <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
+        <button type="submit" class="px-4 py-2 rounded bg-sky-600 hover:bg-sky-500 text-white font-medium">Save Tech Asset</button>
+      </div>
+    </form>
+  </details>
+
+  <div id="tech-table-container">
+    {% set assets = tech_assets %}
+    {% include "partials/tech_asset_table.html" %}
+  </div>
+</section>
+
+<script>
+  let activeTab = "{{ active_tab }}";
+
+  function styleTabButtons() {
+    const homeBtn = document.getElementById("tab-btn-home");
+    const techBtn = document.getElementById("tab-btn-tech");
+    const homeActive = activeTab === "home";
+    homeBtn.className = "px-4 py-2 text-sm font-medium border-b-2 transition " +
+      (homeActive ? "border-amber-500 text-amber-600" : "border-transparent text-slate-500 hover:text-slate-700");
+    techBtn.className = "px-4 py-2 text-sm font-medium border-b-2 transition " +
+      (!homeActive ? "border-sky-500 text-sky-600" : "border-transparent text-slate-500 hover:text-slate-700");
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.getElementById("panel-home").classList.toggle("hidden", tab !== "home");
+    document.getElementById("panel-tech").classList.toggle("hidden", tab !== "tech");
+    styleTabButtons();
+    syncCsvLink();
+  }
+
+  function refreshActiveTab() {
+    const target = activeTab === "home" ? "#home-table-container" : "#tech-table-container";
+    const include = activeTab === "home" ? "#home-filters, #include-archived-toggle" : "#tech-filters, #include-archived-toggle";
+    htmx.ajax("GET", `/assets/${activeTab}`, { target: target, source: include });
+  }
+
+  function syncCsvLink() {
+    const link = document.getElementById("export-csv-btn");
+    if (!link) return;
+    const filters = document.getElementById(`${activeTab}-filters`);
+    const archived = document.getElementById("include-archived-toggle")?.checked;
+    const params = new URLSearchParams();
+    if (filters) {
+      for (const el of filters.querySelectorAll("[name]")) {
+        if (el.value) params.set(el.name, el.value);
+      }
+    }
+    if (archived) params.set("include_archived", "true");
+    const qs = params.toString();
+    link.href = `/assets/${activeTab}/export.csv` + (qs ? `?${qs}` : "");
+  }
+
+  function toggleWarrantyExpiry(checkbox, wrapId) {
+    const wrap = document.getElementById(wrapId);
+    if (!wrap) return;
+    const isLifetime = checkbox && checkbox.checked;
+    wrap.classList.toggle("hidden", isLifetime);
+    if (isLifetime) {
+      const input = wrap.querySelector("input[type='date']");
+      if (input) input.value = "";
+    }
+  }
+
+  document.addEventListener("change", syncCsvLink);
+  document.addEventListener("input", syncCsvLink);
+  document.addEventListener("DOMContentLoaded", () => {
+    styleTabButtons();
+    syncCsvLink();
+  });
+</script>
+{% endblock %}

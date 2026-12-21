@@ -1,0 +1,52 @@
+<div class="bg-white border border-slate-200 rounded-lg overflow-x-auto">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-slate-100 text-slate-600 text-xs uppercase border-b border-slate-200">
+      <tr>
+        <th class="px-4 py-3">
+          <div class="flex items-center gap-2">
+            <button type="button"
+                    hx-get="/assets/home?sort=name&dir={{ 'desc' if sort == 'name' and dir == 'asc' else 'asc' }}"
+                    hx-include="#home-filters, #include-archived-toggle"
+                    hx-target="#home-table-container"
+                    hx-on::before-request="document.getElementById('home-sort').value='name'; document.getElementById('home-dir').value='{{ 'desc' if sort == 'name' and dir == 'asc' else 'asc' }}';"
+                    class="inline-flex items-center gap-1 hover:text-amber-600 uppercase">
+              <span>Name</span>
+              <span class="text-[10px]">{% if sort == 'name' %}{{ '▲' if dir == 'asc' else '▼' }}{% else %}⇅{% endif %}</span>
+            </button>
+            <span class="text-slate-400">/</span>
+            <button type="button"
+                    hx-get="/assets/home?sort=category&dir={{ 'desc' if sort == 'category' and dir == 'asc' else 'asc' }}"
+                    hx-include="#home-filters, #include-archived-toggle"
+                    hx-target="#home-table-container"
+                    hx-on::before-request="document.getElementById('home-sort').value='category'; document.getElementById('home-dir').value='{{ 'desc' if sort == 'category' and dir == 'asc' else 'asc' }}';"
+                    class="inline-flex items-center gap-1 hover:text-amber-600 uppercase">
+              <span>Category</span>
+              <span class="text-[10px]">{% if sort == 'category' %}{{ '▲' if dir == 'asc' else '▼' }}{% else %}⇅{% endif %}</span>
+            </button>
+          </div>
+        </th>
+        <th class="px-4 py-3">
+          <button type="button"
+                  hx-get="/assets/home?sort=location&dir={{ 'desc' if sort == 'location' and dir == 'asc' else 'asc' }}"
+                  hx-include="#home-filters, #include-archived-toggle"
+                  hx-target="#home-table-container"
+                  hx-on::before-request="document.getElementById('home-sort').value='location'; document.getElementById('home-dir').value='{{ 'desc' if sort == 'location' and dir == 'asc' else 'asc' }}';"
+                  class="inline-flex items-center gap-1 hover:text-amber-600 uppercase">
+            <span>Location</span>
+            <span class="text-[10px]">{% if sort == 'location' %}{{ '▲' if dir == 'asc' else '▼' }}{% else %}⇅{% endif %}</span>
+          </button>
+        </th>
+        <th class="px-4 py-3">Purchase</th>
+        <th class="px-4 py-3">Photos</th>
+        <th class="px-4 py-3 text-right">Actions</th>
+      </tr>
+    </thead>
+    <tbody id="home-asset-tbody" class="divide-y divide-slate-200">
+      {% for asset in assets %}
+        {% include "partials/home_asset_row.html" %}
+      {% else %}
+        <tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">No home assets found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
