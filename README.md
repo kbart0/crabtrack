@@ -7,11 +7,14 @@ Crab Track is a home and technology asset tracker built specifically for my own 
 ```
 services:
   crabtrack:
-    image: codeberg.org/kbart/crabtrack:1.0.0
+    image: codeberg.org/kbart/crabtrack:latest
     container_name: crabtrack
     restart: unless-stopped
     ports:
       - "10000:10000"
     volumes:
       - ./data:/data
+    environment:
+      - DATABASE_URL=sqlite:////data/inventory.db
+      - UPLOAD_DIR=/data/uploads
 ```
