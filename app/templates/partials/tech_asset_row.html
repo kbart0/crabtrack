@@ -1,12 +1,14 @@
-<tr id="tech-asset-{{ asset.id }}" class="hover:bg-slate-50 transition {% if asset.archived %}opacity-50{% endif %}">
+<tr id="tech-asset-{{ asset.id }}"
+    hx-get="/assets/tech/{{ asset.id }}/detail"
+    hx-target="#asset-modal-content"
+    hx-swap="innerHTML"
+    class="cursor-pointer hover:bg-slate-50 transition {% if asset.archived %}opacity-50{% endif %}">
   <td class="px-4 py-3 align-top">
-    <button type="button" hx-get="/assets/tech/{{ asset.id }}/detail" hx-target="#asset-modal-content" hx-swap="innerHTML" class="text-left group">
-      <div class="font-medium group-hover:text-sky-600 flex items-center gap-2">
-        {{ asset.name }}
-        {% if asset.archived %}<span class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Archived</span>{% endif %}
-      </div>
-      <div class="text-xs text-sky-600 mt-0.5">{{ asset.category }}</div>
-    </button>
+    <div class="font-medium text-slate-900 flex items-center gap-2">
+      {{ asset.name }}
+      {% if asset.archived %}<span class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Archived</span>{% endif %}
+    </div>
+    <div class="text-xs text-sky-600 mt-0.5">{{ asset.category }}</div>
   </td>
   <td class="px-4 py-3 align-top whitespace-nowrap">{{ asset.location }}</td>
   <td class="px-4 py-3 align-top text-xs font-mono space-y-0.5">
@@ -16,15 +18,5 @@
   <td class="px-4 py-3 align-top text-xs space-y-0.5">
     <div>{{ asset.os or "-" }}</div>
     <div class="text-slate-500">{% if asset.ram %}{{ asset.ram }}{% endif %}{% if asset.ram and asset.disk %} &middot; {% endif %}{% if asset.disk %}{{ asset.disk }}{% endif %}{% if not asset.ram and not asset.disk %}-{% endif %}</div>
-  </td>
-  <td class="px-4 py-3 align-top text-right whitespace-nowrap space-x-1">
-    <button type="button" hx-get="/assets/tech/{{ asset.id }}/detail" hx-target="#asset-modal-content" hx-swap="innerHTML"
-            class="text-xs px-2 py-1 rounded border border-slate-300 hover:bg-slate-100">Details</button>
-    <button type="button" hx-get="/assets/tech/{{ asset.id }}/edit" hx-target="#tech-asset-{{ asset.id }}" hx-swap="outerHTML"
-            class="text-xs px-2 py-1 rounded border border-slate-300 hover:bg-slate-100 text-sky-600">Edit</button>
-    <button type="button" hx-patch="/assets/tech/{{ asset.id }}/archive" hx-include="#include-archived-toggle" hx-target="#tech-asset-{{ asset.id }}" hx-swap="outerHTML"
-            class="text-xs px-2 py-1 rounded border border-slate-300 hover:bg-slate-100">
-      {{ "Unarchive" if asset.archived else "Archive" }}
-    </button>
   </td>
 </tr>

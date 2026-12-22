@@ -38,14 +38,13 @@
         </th>
         <th class="px-4 py-3">Network</th>
         <th class="px-4 py-3">Compute</th>
-        <th class="px-4 py-3 text-right">Actions</th>
       </tr>
     </thead>
     <tbody id="tech-asset-tbody" class="divide-y divide-slate-200">
       {% for asset in assets %}
         {% include "partials/tech_asset_row.html" %}
       {% else %}
-        <tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">No tech assets found.</td></tr>
+        <tr><td colspan="4" class="px-4 py-8 text-center text-slate-500">No tech assets found.</td></tr>
       {% endfor %}
     </tbody>
   </table>

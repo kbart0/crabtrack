@@ -564,7 +564,8 @@ async def create_home_asset(
         .filter(HomeAsset.id == asset.id)
         .first()
     )
-    return templates.TemplateResponse("partials/home_asset_row.html", {"request": request, "asset": created})
+    history = get_asset_history(db, "home", created.id)
+    return templates.TemplateResponse("partials/home_asset_modal.html", {"request": request, "asset": created, "history": history, "mode": "view"}, headers={"HX-Trigger": "refreshHomeTable"})
 
 
 @app.post("/assets/tech", response_class=HTMLResponse)
@@ -643,7 +644,8 @@ async def create_tech_asset(
         .filter(TechAsset.id == asset.id)
         .first()
     )
-    return templates.TemplateResponse("partials/tech_asset_row.html", {"request": request, "asset": created})
+    history = get_asset_history(db, "tech", created.id)
+    return templates.TemplateResponse("partials/tech_asset_modal.html", {"request": request, "asset": created, "history": history, "mode": "view"}, headers={"HX-Trigger": "refreshTechTable"})
 
 
 # ---------------------------------------------------------------------------
@@ -680,6 +682,23 @@ def get_asset_row(
     return templates.TemplateResponse(template_name, {"request": request, "asset": asset})
 
 
+
+@app.get("/assets/{domain}/new", response_class=HTMLResponse)
+def get_new_asset_modal(
+    request: Request,
+    domain: Literal["home", "tech"],
+):
+    if domain == "home":
+        return templates.TemplateResponse(
+            "partials/home_asset_modal.html",
+            {"request": request, "asset": None, "history": [], "mode": "create"},
+        )
+    return templates.TemplateResponse(
+        "partials/tech_asset_modal.html",
+        {"request": request, "asset": None, "history": [], "mode": "create"},
+    )
+
+
 @app.get("/assets/{domain}/{asset_id}/detail", response_class=HTMLResponse)
 def get_asset_detail(
     request: Request,
@@ -697,7 +716,7 @@ def get_asset_detail(
         if not asset:
             raise HTTPException(status_code=404, detail="Home asset not found.")
         history = get_asset_history(db, "home", asset.id)
-        return templates.TemplateResponse("partials/home_asset_modal.html", {"request": request, "asset": asset, "history": history})
+        return templates.TemplateResponse("partials/home_asset_modal.html", {"request": request, "asset": asset, "history": history, "mode": "view"})
 
     asset = (
         db.query(TechAsset)
@@ -708,11 +727,11 @@ def get_asset_detail(
     if not asset:
         raise HTTPException(status_code=404, detail="Tech asset not found.")
     history = get_asset_history(db, "tech", asset.id)
-    return templates.TemplateResponse("partials/tech_asset_modal.html", {"request": request, "asset": asset, "history": history})
+    return templates.TemplateResponse("partials/tech_asset_modal.html", {"request": request, "asset": asset, "history": history, "mode": "view"})
 
 
 @app.get("/assets/{domain}/{asset_id}/edit", response_class=HTMLResponse)
-def get_asset_edit_row(
+def get_asset_edit_modal(
     request: Request,
     domain: Literal["home", "tech"],
     asset_id: int,
@@ -725,7 +744,7 @@ def get_asset_edit_row(
             .filter(HomeAsset.id == asset_id)
             .first()
         )
-        template_name = "partials/home_asset_edit_row.html"
+        template_name = "partials/home_asset_modal.html"
     else:
         asset = (
             db.query(TechAsset)
@@ -733,11 +752,15 @@ def get_asset_edit_row(
             .filter(TechAsset.id == asset_id)
             .first()
         )
-        template_name = "partials/tech_asset_edit_row.html"
+        template_name = "partials/tech_asset_modal.html"
 
     if not asset:
         raise HTTPException(status_code=404, detail="Asset not found.")
-    return templates.TemplateResponse(template_name, {"request": request, "asset": asset})
+    history = get_asset_history(db, domain, asset.id)
+    return templates.TemplateResponse(
+        template_name,
+        {"request": request, "asset": asset, "history": history, "mode": "edit"},
+    )
 
 
 @app.put("/assets/home/{asset_id}", response_class=HTMLResponse)
@@ -836,7 +859,8 @@ async def update_home_asset(
         .filter(HomeAsset.id == asset.id)
         .first()
     )
-    return templates.TemplateResponse("partials/home_asset_row.html", {"request": request, "asset": updated})
+    history = get_asset_history(db, "home", updated.id)
+    return templates.TemplateResponse("partials/home_asset_modal.html", {"request": request, "asset": updated, "history": history, "mode": "view"}, headers={"HX-Trigger": "refreshHomeTable"})
 
 
 @app.put("/assets/tech/{asset_id}", response_class=HTMLResponse)
@@ -918,7 +942,8 @@ async def update_tech_asset(
         .filter(TechAsset.id == asset.id)
         .first()
     )
-    return templates.TemplateResponse("partials/tech_asset_row.html", {"request": request, "asset": updated})
+    history = get_asset_history(db, "tech", updated.id)
+    return templates.TemplateResponse("partials/tech_asset_modal.html", {"request": request, "asset": updated, "history": history, "mode": "view"}, headers={"HX-Trigger": "refreshTechTable"})
 
 
 # ---------------------------------------------------------------------------
@@ -1002,6 +1027,7 @@ def toggle_archive_asset(
     domain: Literal["home", "tech"],
     asset_id: int,
     include_archived: bool = False,
+    from_modal: bool = False,
     db: Session = Depends(get_db),
 ):
     if domain == "home":
@@ -1023,6 +1049,13 @@ def toggle_archive_asset(
         )
         db.commit()
         db.refresh(asset)
+        if from_modal:
+            history = get_asset_history(db, "home", asset.id)
+            return templates.TemplateResponse(
+                "partials/home_asset_modal.html",
+                {"request": request, "asset": asset, "history": history, "mode": "view"},
+                headers={"HX-Trigger": "refreshHomeTable"},
+            )
         if not include_archived and asset.archived:
             return ""
         return templates.TemplateResponse("partials/home_asset_row.html", {"request": request, "asset": asset})
@@ -1045,6 +1078,13 @@ def toggle_archive_asset(
     )
     db.commit()
     db.refresh(asset)
+    if from_modal:
+        history = get_asset_history(db, "tech", asset.id)
+        return templates.TemplateResponse(
+            "partials/tech_asset_modal.html",
+            {"request": request, "asset": asset, "history": history, "mode": "view"},
+            headers={"HX-Trigger": "refreshTechTable"},
+        )
     if not include_archived and asset.archived:
         return ""
     return templates.TemplateResponse("partials/tech_asset_row.html", {"request": request, "asset": asset})

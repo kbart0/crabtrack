@@ -4,8 +4,8 @@
 {% block content %}
 <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
   <div>
-    <h1 class="text-2xl font-bold tracking-tight">Crab Lab Tracker</h1>
-    <p class="text-sm text-slate-500">v1.0</p>
+    <h1 class="text-2xl font-bold tracking-tight">Crab Track</h1>
+    <p class="text-sm text-slate-500">v1.1.1</p>
   </div>
 
   <div class="flex flex-wrap items-center gap-3">
@@ -68,60 +68,19 @@
       <option value="">All Locations</option>
       {% for loc in HOME_LOCATIONS %}<option value="{{ loc }}">{{ loc }}</option>{% endfor %}
     </select>
+    <button type="button"
+            hx-get="/assets/home/new"
+            hx-target="#asset-modal-content"
+            hx-swap="innerHTML"
+            class="px-4 py-2 rounded-lg text-sm font-medium bg-amber-600 hover:bg-amber-500 text-white whitespace-nowrap transition">
+      + Add Home Asset
+    </button>
   </div>
 
-  <details class="bg-white border border-slate-200 rounded-lg p-4">
-    <summary class="text-sm font-medium cursor-pointer text-amber-600">+ Add Home Asset</summary>
-    <form hx-post="/assets/home" hx-target="#home-asset-tbody" hx-swap="afterbegin"
-          hx-encoding="multipart/form-data" hx-on::after-request="this.reset(); toggleWarrantyExpiry(this.querySelector('[name=lifetime_warranty]'), 'home-add-warranty-wrap');"
-          class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-      <input name="name" required placeholder="Name *" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
-      <select name="category" required class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300">
-        {% for cat in HOME_CATEGORIES %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}
-      </select>
-      <select name="location" required class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300">
-        {% for loc in HOME_LOCATIONS %}<option value="{{ loc }}">{{ loc }}</option>{% endfor %}
-      </select>
-      <input name="style" placeholder="Style" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
-      <input name="make" placeholder="Make" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
-      <input name="model" placeholder="Model" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
-      <input name="serial_number" placeholder="Serial Number" class="px-2.5 py-2 rounded font-mono bg-slate-50 border border-slate-300" />
-      <input name="url" type="url" placeholder="Reference URL" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
-      <input name="purchased_from" placeholder="Purchased from" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
-      <input name="purchase_price" type="number" step="0.01" placeholder="Purchase price ($)" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
-      <div>
-        <label class="block text-[10px] text-slate-500 mb-0.5">Purchase Date</label>
-        <input name="purchase_date" type="date" class="w-full px-2.5 py-1.5 rounded bg-slate-50 border border-slate-300" />
-      </div>
-      <div class="flex items-end gap-2 pb-1">
-        <label class="inline-flex items-center gap-2 cursor-pointer">
-          <input type="checkbox" name="lifetime_warranty" value="true"
-                 onchange="toggleWarrantyExpiry(this, 'home-add-warranty-wrap')"
-                 class="rounded border-slate-400" />
-          <span>Lifetime warranty</span>
-        </label>
-      </div>
-      <div id="home-add-warranty-wrap">
-        <label class="block text-[10px] text-slate-500 mb-0.5">Warranty Expires</label>
-        <input name="warranty_expires" type="date" class="w-full px-2.5 py-1.5 rounded bg-slate-50 border border-slate-300" />
-      </div>
-      <textarea name="warranty_details" rows="2" placeholder="Warranty details..." class="sm:col-span-2 lg:col-span-3 px-2.5 py-2 rounded bg-slate-50 border border-slate-300"></textarea>
-      <textarea name="notes" rows="2" placeholder="Notes..." class="sm:col-span-2 px-2.5 py-2 rounded bg-slate-50 border border-slate-300"></textarea>
-      <div>
-        <label class="block text-[10px] text-slate-500 mb-0.5">Photos</label>
-        <input type="file" name="photos" multiple accept="image/*" class="w-full text-[11px]" />
-      </div>
-      <div>
-        <label class="block text-[10px] text-slate-500 mb-0.5">Attachments</label>
-        <input type="file" name="attachments" multiple class="w-full text-[11px]" />
-      </div>
-      <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
-        <button type="submit" class="px-4 py-2 rounded bg-amber-600 hover:bg-amber-500 text-white font-medium">Save Home Asset</button>
-      </div>
-    </form>
-  </details>
-
-  <div id="home-table-container">
+  <div id="home-table-container"
+       hx-get="/assets/home"
+       hx-trigger="refreshHomeTable from:body"
+       hx-include="#home-filters, #include-archived-toggle">
     {% set assets = home_assets %}
     {% include "partials/home_asset_table.html" %}
   </div>
@@ -150,44 +109,19 @@
       <option value="">All Locations</option>
       {% for loc in TECH_LOCATIONS %}<option value="{{ loc }}">{{ loc }}</option>{% endfor %}
     </select>
+    <button type="button"
+            hx-get="/assets/tech/new"
+            hx-target="#asset-modal-content"
+            hx-swap="innerHTML"
+            class="px-4 py-2 rounded-lg text-sm font-medium bg-sky-600 hover:bg-sky-500 text-white whitespace-nowrap transition">
+      + Add Tech Asset
+    </button>
   </div>
 
-  <details class="bg-white border border-slate-200 rounded-lg p-4">
-    <summary class="text-sm font-medium cursor-pointer text-sky-600">+ Add Tech Asset</summary>
-    <form hx-post="/assets/tech" hx-target="#tech-asset-tbody" hx-swap="afterbegin"
-          hx-encoding="multipart/form-data" hx-on::after-request="this.reset()"
-          class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-      <input name="name" required placeholder="Hostname / Name *" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
-      <select name="category" required class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300">
-        {% for cat in TECH_CATEGORIES %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}
-      </select>
-      <select name="location" required class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300">
-        {% for loc in TECH_LOCATIONS %}<option value="{{ loc }}">{{ loc }}</option>{% endfor %}
-      </select>
-      <input name="make" placeholder="Make" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
-      <input name="model" placeholder="Model" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
-      <input name="serial_number" placeholder="Serial Number" class="px-2.5 py-2 rounded font-mono bg-slate-50 border border-slate-300" />
-      <input name="ip_address" placeholder="IP Address" class="px-2.5 py-2 rounded font-mono bg-slate-50 border border-slate-300" />
-      <input name="internal_dns" placeholder="Internal DNS" class="px-2.5 py-2 rounded font-mono bg-slate-50 border border-slate-300" />
-      <input name="tailscale_ip" placeholder="Tailscale IP" class="px-2.5 py-2 rounded font-mono bg-slate-50 border border-slate-300" />
-      <input name="tailscale_dns" placeholder="Tailscale DNS" class="px-2.5 py-2 rounded font-mono bg-slate-50 border border-slate-300" />
-      <input name="mac_address" placeholder="MAC Address" class="px-2.5 py-2 rounded font-mono bg-slate-50 border border-slate-300" />
-      <input name="os" placeholder="OS" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
-      <input name="cpu" placeholder="CPU" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
-      <input name="ram" placeholder="RAM" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
-      <input name="disk" placeholder="Disk" class="px-2.5 py-2 rounded bg-slate-50 border border-slate-300" />
-      <div>
-        <label class="block text-[10px] text-slate-500 mb-0.5">Attachments</label>
-        <input type="file" name="attachments" multiple class="w-full text-[11px]" />
-      </div>
-      <textarea name="notes" rows="2" placeholder="Notes..." class="sm:col-span-2 lg:col-span-4 px-2.5 py-2 rounded bg-slate-50 border border-slate-300"></textarea>
-      <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
-        <button type="submit" class="px-4 py-2 rounded bg-sky-600 hover:bg-sky-500 text-white font-medium">Save Tech Asset</button>
-      </div>
-    </form>
-  </details>
-
-  <div id="tech-table-container">
+  <div id="tech-table-container"
+       hx-get="/assets/tech"
+       hx-trigger="refreshTechTable from:body"
+       hx-include="#tech-filters, #include-archived-toggle">
     {% set assets = tech_assets %}
     {% include "partials/tech_asset_table.html" %}
   </div>
