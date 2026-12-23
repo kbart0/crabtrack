@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Crab Track{% endblock %}
+{% block title %}Home &amp; Tech Asset Inventory{% endblock %}
 
 {% block content %}
 <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
   <div>
-    <h1 class="text-2xl font-bold tracking-tight">Crab Track</h1>
-    <p class="text-sm text-slate-500">v1.1.1</p>
+    <h1 class="text-2xl font-bold tracking-tight">Asset Inventory</h1>
+    <p class="text-sm text-slate-500">Self-hosted Home &amp; Tech catalog</p>
   </div>
 
   <div class="flex flex-wrap items-center gap-3">
@@ -42,6 +42,10 @@
   <button id="tab-btn-tech" type="button" onclick="switchTab('tech')"
           class="px-4 py-2 text-sm font-medium border-b-2 transition">
     Tech Assets
+  </button>
+  <button id="tab-btn-bill" type="button" onclick="switchTab('bill')"
+          class="px-4 py-2 text-sm font-medium border-b-2 transition">
+    Bills
   </button>
 </div>
 
@@ -127,30 +131,74 @@
   </div>
 </section>
 
+
+<!-- BILLS PANEL -->
+<section id="panel-bill" class="{% if active_tab != 'bill' %}hidden{% endif %} space-y-4">
+  <div id="bill-filters" class="flex flex-col sm:flex-row gap-3">
+    <input type="hidden" id="bill-sort" name="sort" value="{{ sort if active_tab == 'bill' else 'name' }}" />
+    <input type="hidden" id="bill-dir" name="dir" value="{{ dir if active_tab == 'bill' else 'asc' }}" />
+    <input type="text" name="q" value="{{ q }}" placeholder="Search bills..."
+           hx-get="/assets/bill" hx-trigger="keyup changed delay:250ms"
+           hx-include="#bill-filters, #include-archived-toggle" hx-target="#bill-table-container"
+           class="flex-1 px-3 py-2 rounded-lg text-sm bg-white border border-slate-300" />
+    <select name="category"
+            hx-get="/assets/bill" hx-trigger="change"
+            hx-include="#bill-filters, #include-archived-toggle" hx-target="#bill-table-container"
+            class="px-3 py-2 rounded-lg text-sm bg-white border border-slate-300">
+      <option value="">All Categories</option>
+      {% for cat in BILL_CATEGORIES %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}
+    </select>
+    <select name="frequency"
+            hx-get="/assets/bill" hx-trigger="change"
+            hx-include="#bill-filters, #include-archived-toggle" hx-target="#bill-table-container"
+            class="px-3 py-2 rounded-lg text-sm bg-white border border-slate-300">
+      <option value="">All Frequencies</option>
+      {% for freq in BILL_FREQUENCIES %}<option value="{{ freq }}">{{ freq }}</option>{% endfor %}
+    </select>
+    <button type="button"
+            hx-get="/assets/bill/new"
+            hx-target="#asset-modal-content"
+            hx-swap="innerHTML"
+            class="px-4 py-2 rounded-lg text-sm font-medium bg-emerald-600 hover:bg-emerald-500 text-white whitespace-nowrap transition">
+      + Add Bill
+    </button>
+  </div>
+
+  <div id="bill-table-container"
+       hx-get="/assets/bill"
+       hx-trigger="refreshBillTable from:body"
+       hx-include="#bill-filters, #include-archived-toggle">
+    {% include "partials/bill_table.html" %}
+  </div>
+</section>
+
 <script>
   let activeTab = "{{ active_tab }}";
 
   function styleTabButtons() {
     const homeBtn = document.getElementById("tab-btn-home");
     const techBtn = document.getElementById("tab-btn-tech");
-    const homeActive = activeTab === "home";
+    const billBtn = document.getElementById("tab-btn-bill");
     homeBtn.className = "px-4 py-2 text-sm font-medium border-b-2 transition " +
-      (homeActive ? "border-amber-500 text-amber-600" : "border-transparent text-slate-500 hover:text-slate-700");
+      (activeTab === "home" ? "border-amber-500 text-amber-600" : "border-transparent text-slate-500 hover:text-slate-700");
     techBtn.className = "px-4 py-2 text-sm font-medium border-b-2 transition " +
-      (!homeActive ? "border-sky-500 text-sky-600" : "border-transparent text-slate-500 hover:text-slate-700");
+      (activeTab === "tech" ? "border-sky-500 text-sky-600" : "border-transparent text-slate-500 hover:text-slate-700");
+    billBtn.className = "px-4 py-2 text-sm font-medium border-b-2 transition " +
+      (activeTab === "bill" ? "border-emerald-500 text-emerald-600" : "border-transparent text-slate-500 hover:text-slate-700");
   }
 
   function switchTab(tab) {
     activeTab = tab;
     document.getElementById("panel-home").classList.toggle("hidden", tab !== "home");
     document.getElementById("panel-tech").classList.toggle("hidden", tab !== "tech");
+    document.getElementById("panel-bill").classList.toggle("hidden", tab !== "bill");
     styleTabButtons();
     syncCsvLink();
   }
 
   function refreshActiveTab() {
-    const target = activeTab === "home" ? "#home-table-container" : "#tech-table-container";
-    const include = activeTab === "home" ? "#home-filters, #include-archived-toggle" : "#tech-filters, #include-archived-toggle";
+    const target = `#${activeTab}-table-container`;
+    const include = `#${activeTab}-filters, #include-archived-toggle`;
     htmx.ajax("GET", `/assets/${activeTab}`, { target: target, source: include });
   }
 

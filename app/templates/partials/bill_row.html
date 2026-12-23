@@ -1,0 +1,30 @@
+<tr id="bill-{{ asset.id }}"
+    hx-get="/assets/bill/{{ asset.id }}/detail"
+    hx-target="#asset-modal-content"
+    hx-swap="innerHTML"
+    class="cursor-pointer hover:bg-slate-50 transition {% if asset.archived %}opacity-50{% endif %}">
+  <td class="px-4 py-3 align-top">
+    <div class="font-medium text-slate-900 flex items-center gap-2">
+      {{ asset.name }}
+      {% if asset.archived %}<span class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Archived</span>{% endif %}
+    </div>
+    <div class="text-xs text-emerald-600 mt-0.5">{{ asset.category }}</div>
+  </td>
+  <td class="px-4 py-3 align-top whitespace-nowrap font-medium text-slate-900">
+    ${{ "%.2f"|format(asset.amount) }}
+  </td>
+  <td class="px-4 py-3 align-top whitespace-nowrap text-xs text-slate-600">
+    {{ asset.frequency or "-" }}
+  </td>
+  <td class="px-4 py-3 align-top text-xs whitespace-nowrap">
+    <div>{{ asset.renewal_date.isoformat() if asset.renewal_date else "-" }}</div>
+    <div class="text-slate-500">{% if asset.due_day is not none %}Due day {{ asset.due_day }}{% else %}-{% endif %}</div>
+  </td>
+  <td class="px-4 py-3 align-top whitespace-nowrap text-xs">
+    {% if asset.autopay %}
+      <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">Yes</span>
+    {% else %}
+      <span class="text-slate-400">No</span>
+    {% endif %}
+  </td>
+</tr>
