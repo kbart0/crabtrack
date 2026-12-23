@@ -686,7 +686,7 @@ def get_asset_row(
 @app.get("/assets/{domain}/new", response_class=HTMLResponse)
 def get_new_asset_modal(
     request: Request,
-    domain: Literal["home", "tech"],
+    domain: Literal["home", "tech", "bill"],
 ):
     if domain == "home":
         return templates.TemplateResponse(

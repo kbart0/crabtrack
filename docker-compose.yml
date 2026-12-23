@@ -1,6 +1,6 @@
 services:
   crabtrack:
-    image: codeberg.org/kbart/crabtrack:1.1.1
+    image: codeberg.org/kbart/crabtrack:1.2.0
     container_name: crabtrack
     restart: unless-stopped
     ports:
