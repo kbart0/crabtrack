@@ -693,11 +693,15 @@ def get_new_asset_modal(
             "partials/home_asset_modal.html",
             {"request": request, "asset": None, "history": [], "mode": "create"},
         )
+    if domain == "tech":
+        return templates.TemplateResponse(
+            "partials/tech_asset_modal.html",
+            {"request": request, "asset": None, "history": [], "mode": "create"},
+        )
     return templates.TemplateResponse(
-        "partials/tech_asset_modal.html",
+        "partials/bill_modal.html",
         {"request": request, "asset": None, "history": [], "mode": "create"},
     )
-
 
 @app.get("/assets/{domain}/{asset_id}/detail", response_class=HTMLResponse)
 def get_asset_detail(
