@@ -146,14 +146,14 @@
             hx-include="#bill-filters, #include-archived-toggle" hx-target="#bill-table-container"
             class="px-3 py-2 rounded-lg text-sm bg-white border border-slate-300">
       <option value="">All Categories</option>
-      {% for cat in BILL_CATEGORIES %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}
+      {% for cat in (BILL_CATEGORIES if BILL_CATEGORIES is defined and BILL_CATEGORIES else ['Dev', 'Home', 'Insurance', 'Media', 'Payment', 'Shopping', 'Software', 'Utility', 'Work']) %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}
     </select>
     <select name="frequency"
             hx-get="/assets/bill" hx-trigger="change"
             hx-include="#bill-filters, #include-archived-toggle" hx-target="#bill-table-container"
             class="px-3 py-2 rounded-lg text-sm bg-white border border-slate-300">
       <option value="">All Frequencies</option>
-      {% for freq in BILL_FREQUENCIES %}<option value="{{ freq }}">{{ freq }}</option>{% endfor %}
+      {% for freq in (BILL_FREQUENCIES if BILL_FREQUENCIES is defined and BILL_FREQUENCIES else ['As You Go', 'Every 2 Weeks', 'Monthly', 'Quarterly', 'Yearly']) %}<option value="{{ freq }}">{{ freq }}</option>{% endfor %}
     </select>
     <button type="button"
             hx-get="/assets/bill/new"

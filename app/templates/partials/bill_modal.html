@@ -1,4 +1,6 @@
 {% if mode in ['create', 'edit'] %}
+{% set bill_categories = BILL_CATEGORIES if BILL_CATEGORIES is defined and BILL_CATEGORIES else ['Dev', 'Home', 'Insurance', 'Media', 'Payment', 'Shopping', 'Software', 'Utility', 'Work'] %}
+{% set bill_frequencies = BILL_FREQUENCIES if BILL_FREQUENCIES is defined and BILL_FREQUENCIES else ['As You Go', 'Every 2 Weeks', 'Monthly', 'Quarterly', 'Yearly'] %}
 <form class="p-6 space-y-5 text-sm"
       {% if mode == 'create' %}
       hx-post="/assets/bill"
@@ -26,7 +28,8 @@
     <div>
       <label class="block text-slate-500 mb-1">Category *</label>
       <select name="category" required class="w-full bg-slate-50 border border-slate-300 rounded px-2.5 py-1.5">
-        {% for cat in BILL_CATEGORIES %}
+        <option value="" disabled {% if not asset or not asset.category %}selected{% endif %}>-- Select Category --</option>
+        {% for cat in bill_categories %}
           <option value="{{ cat }}" {% if asset and asset.category == cat %}selected{% endif %}>{{ cat }}</option>
         {% endfor %}
       </select>
@@ -39,7 +42,7 @@
       <label class="block text-slate-500 mb-1">Frequency</label>
       <select name="frequency" class="w-full bg-slate-50 border border-slate-300 rounded px-2.5 py-1.5">
         <option value="">-- Select --</option>
-        {% for freq in BILL_FREQUENCIES %}
+        {% for freq in bill_frequencies %}
           <option value="{{ freq }}" {% if asset and asset.frequency == freq %}selected{% endif %}>{{ freq }}</option>
         {% endfor %}
       </select>
