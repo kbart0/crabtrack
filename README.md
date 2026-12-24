@@ -1,20 +1,156 @@
 # Crab Track
-> [!CAUTION]
-> This project is currently in active development and shouldn't be used with real data.
-Crab Track is a home and technology asset tracker built specifically for my own personal use.  At this point, the application does not support any type of customization and is not recommended for use beyond testing.
 
-## Docker Compose
+A lightweight, self-hosted web app for tracking **Home Assets**, **Tech Assets**, and **Monthly Bills**.
+
+> **Current version: 1.3.0.** Version 1.0.0 was the completed baseline; further changes are tracked as new versions in [CHANGELOG.md](CHANGELOG.md).
+
+- **Frontend:** React + Vite (SPA)
+- **Backend:** FastAPI (Python)
+- **Database:** SQLite (file-based, persisted in a Docker volume)
+- **Deployment:** single-container `docker-compose`
+- **Auth:** none (intended for trusted/LAN use)
+
+## Features
+
+### Home Assets
+- Required: **Name, Category, Location**
+- Fields: Make, Model, Style, Serial Number, Purchased From, Purchase Price (USD), Purchase Date, Lifetime Warranty, Warranty Expires (hidden when lifetime is checked), Warranty Details, URL, Notes
+- **Photos** (image uploads) and **Attachments** (any file type)
+- List columns: **Name, Category, Location** (default sort: Name)
+- Archive / Unarchive, Delete (permanent), CSV export
+
+### Tech Assets
+- Required: **Hostname, Category, Location**
+- Fields: Make, Model, Serial Number, IP Address, Internal DNS, Tailscale IP, Tailscale DNS, MAC Address, OS, CPU, RAM, Disk, Notes
+- **Attachments** (any file type)
+- List columns: **Hostname, Category, Location, Network** (IP Address, Internal DNS, Tailscale DNS)
+- Archive / Unarchive, Delete (permanent), CSV export
+
+### Bills (recurring catalog only)
+- Required: **Name, Category, Amount**
+- Fields: Due Day (1-31), Renewal Date, Frequency, Autopay, Notes
+- List columns: **Name, Category, Amount, Frequency, Autopay** (default sort: Name)
+- Archive / Unarchive, Delete (permanent), CSV export
+
+### UI behavior
+- Left sidebar navigation for **Crab Track**: **Dashboard**, **Assets** (**Home** / **Tech**), and **Bills**, with icons and the current version at the bottom
+- Index pages show list/table with search/filter text, sortable column headers, and `Active | Archived | All` filter
+- Row actions: **View/Edit** loads an inline detail/edit page (not a modal); Recently Updated dashboard rows also load that item's detail page; select rows via checkboxes for bulk **Archive/Unarchive/Delete** (per-row Archive removed)
+- Detail view mode: top buttons `← Back`, `Edit`, `Archive/Unarchive`, `Delete`; bottom `Back`
+- Detail edit/create mode: bottom `Cancel` / `Save`
+- Collapsible **History** section in the detail page shows field-level diffs (`old -> new`) with local browser timestamps
+- URL fields open in a new tab; IP/DNS/hostname/MAC/serial values and inputs use a code font
+- **Data** menu (Import CSV / Export CSV) on each module page: CSV import adds valid rows and reports skipped rows with reasons; exported CSV provides a ready-made template
+
+## Project structure
+
+```text
+.
+├── docker-compose.yml
+├── Dockerfile
+├── README.md
+├── backend/
+│   ├── requirements.txt
+│   └── app/
+│       ├── main.py
+│       ├── db.py
+│       ├── models.py
+│       ├── schemas.py
+│       ├── routers/
+│       └── services/
+└── frontend/
+    ├── package.json
+    └── src/
 ```
-services:
-  crabtrack:
-    image: codeberg.org/kbart/crabtrack:latest
-    container_name: crabtrack
-    restart: unless-stopped
-    ports:
-      - "10000:10000"
-    volumes:
-      - ./data:/data
-    environment:
-      - DATABASE_URL=sqlite:////data/inventory.db
-      - UPLOAD_DIR=/data/uploads
+
+## Run with Docker Compose (recommended)
+
+### Prerequisites
+- Docker + Docker Compose
+
+### Start
+```bash
+docker compose up --build -d
 ```
+
+Then open:
+- App: http://localhost:10000
+- Health check: http://localhost:10000/health
+
+### Stop
+```bash
+docker compose down
+```
+
+Data is persisted in the named Docker volume `app_data` (SQLite DB + uploaded files).
+
+## Data persistence & backups
+
+The app stores:
+- SQLite DB: `/data/app.db`
+- Uploads: `/data/uploads/...`
+
+Both live in the `app_data` Docker volume.
+
+### Backup (simple)
+Create a backup copy of the DB and uploads from the running container:
+
+```bash
+# DB backup
+docker compose cp app:/data/app.db ./backup-app.db
+
+# uploads backup (copy directory contents)
+docker compose cp app:/data/uploads ./backup-uploads
+```
+
+### Restore
+```bash
+docker compose down
+# Restore files into the volume by copying back into a running container
+docker compose up -d
+docker compose cp ./backup-app.db app:/data/app.db
+docker compose cp ./backup-uploads/. app:/data/uploads
+docker compose restart app
+```
+
+> Note: For a fully consistent backup, stop the app before copying the DB.
+
+## Local development (optional)
+
+If you want to run without Docker:
+
+### Backend
+```bash
+cd backend
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+$env:DATABASE_URL="sqlite:///./dev.db"   # PowerShell example
+$env:UPLOAD_DIR="./uploads"
+uvicorn app.main:app --reload --port 8000
+```
+
+### Frontend
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Vite dev server proxies `/api` and `/health` to `http://localhost:8000` (see `frontend/vite.config.ts`).
+
+## Configuration
+
+Environment variables (set in `docker-compose.yml`):
+- `DATABASE_URL` (default `sqlite:////data/app.db`)
+- `UPLOAD_DIR` (default `/data/uploads`)
+- `STATIC_DIR` (default `/app/static`)
+- `TZ` (optional, defaults to `UTC`)
+
+## Notes / limitations
+- No authentication (by design for this version)
+- SQLite is single-file and ideal for lightweight personal/home use
+- Bills are a **catalog only** (no "mark as paid" / payment history)
+- Network fields (IP/FQDN/MAC) use light validation when provided
+- History is recorded for create/update/archive/unarchive actions (field-level diffs on updates)

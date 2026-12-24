@@ -1,0 +1,39 @@
+# Changelog
+
+## 1.3.0
+- Reworked navigation into a left sidebar for **Crab Track** with icon-labeled **Dashboard**, **Assets** (sub-entries **Home** and **Tech**), and **Bills**, plus the app version at the bottom
+- Clicking a Recently Updated row or **View/Edit** now loads an inline detail/edit page in the main content area instead of opening a modal
+- Styled **Choose File** buttons to match the rest of the app's buttons; enlarged the **Data** menu down arrow
+- Applied a code/monospace font to IP addresses, DNS names, hostnames, MAC/serial numbers, and inline value editing/diffs
+
+## 1.2.0
+- Added multi-row selection in Home/Tech/Bills tables with bulk **Archive**, **Unarchive**, and **Delete** actions
+- Removed per-row Archive button from table rows (Archive/Unarchive remains in the item modal)
+- Added “select all (visible)” checkbox and selection bulk-action bar
+
+## 1.1.1
+- Added **Renewal Date** (date picker) to Bills and updated the Bills modal field layout
+- Added lightweight SQLite startup migration for the new `bills.renewal_date` column (existing DBs)
+
+## 1.1.0
+- Added CSV import for Home Assets, Tech Assets, and Bills (`POST /api/{module}/import`)
+- Replaced the `Export CSV` button on each module page with a `Data` menu containing `Import CSV` and `Export CSV`
+- Import modal shows imported/skipped counts and per-row error reasons; custom Category/Location values and exported CSV column headers are supported
+
+## 1.0.0 — Completed
+
+Initial complete release of Home Asset Tracker. Further changes will be released under new versions.
+
+### Included
+- Single-container Docker Compose deployment (`docker-compose.yml`, `Dockerfile`), React + Vite SPA, FastAPI backend, SQLite on named volume `app_data`, served on port `10000`
+- **Home Assets** with all requested fields, photos, attachments, creatable Category/Location selects, URL link, and warranty expiry conditional on Lifetime Warranty
+- **Tech Assets** with all requested fields, network/spec fields, attachments, and creatable Category/Location selects
+- **Bills** as a recurring catalog only: Name, Category, Amount (USD), Due Day, Frequency, Autopay, Notes
+- Active / Archived / All filter, search, sortable column headers, CSV export, archive/unarchive, permanent delete with confirmation
+- Modal view/edit/create flow with read-only view mode, collapsible field-diff History with local browser timestamps
+- Dashboard with counts, monthly bills total, and Recently Updated rows that open the corresponding item's modal once
+
+### Fixes included before 1.0.0
+- Restored editable fields in Add/Create modals and fixed blank Home Assets page
+- Fixed Vite/esbuild JSX build errors and dashboard modal re-opening after navigation
+- Removed Payment Method and URL fields from Bills
