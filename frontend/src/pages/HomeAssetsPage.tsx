@@ -251,7 +251,7 @@ export default function HomeAssetsPage({ meta, onMetaRefresh, openItemId, openNo
 
   return (
     <div>
-      {!detailOpen && (
+      {!detailOpen && (<>
       <div className="page-header">
         <div>
           <h2>Home Assets</h2>
@@ -318,7 +318,7 @@ export default function HomeAssetsPage({ meta, onMetaRefresh, openItemId, openNo
           </table>
         </div>
       </div>
-      )}
+      </>)}
 
       {detailOpen && <DetailPage
         title={modalTitle}

@@ -176,7 +176,7 @@ export default function BillsPage({ meta, onMetaRefresh, openItemId, openNonce, 
 
   return (
     <div>
-      {!detailOpen && (
+      {!detailOpen && (<>
       <div className="page-header">
         <div>
           <h2>Bills</h2>
@@ -245,7 +245,7 @@ export default function BillsPage({ meta, onMetaRefresh, openItemId, openNonce, 
           </table>
         </div>
       </div>
-      )}
+      </>)}
 
       {detailOpen && <DetailPage
         title={modalTitle}

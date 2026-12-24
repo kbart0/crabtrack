@@ -210,7 +210,7 @@ export default function TechAssetsPage({ meta, onMetaRefresh, openItemId, openNo
 
   return (
     <div>
-      {!detailOpen && (
+      {!detailOpen && (<>
       <div className="page-header">
         <div>
           <h2>Tech Assets</h2>
@@ -277,7 +277,7 @@ export default function TechAssetsPage({ meta, onMetaRefresh, openItemId, openNo
           </table>
         </div>
       </div>
-      )}
+      </>)}
 
       {detailOpen && <DetailPage
         title={modalTitle}
