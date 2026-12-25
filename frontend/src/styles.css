@@ -104,6 +104,17 @@ button { cursor: pointer; }
   font-size: 12px;
   color: var(--muted);
 }
+.sidebar-version {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: left;
+}
+.sidebar-version:hover { color: var(--primary); text-decoration: underline; }
 
 .page { padding: 24px; max-width: 1400px; width: 100%; margin: 0 auto; }
 .page-header {
@@ -526,3 +537,13 @@ tbody tr:hover { background: #fafcff; }
 .card-value.text-home { color: var(--home-dark); }
 .card-value.text-tech { color: var(--primary-dark); }
 .card-value.text-bills { color: var(--bills-dark); }
+
+/* About modal */
+.about-app { padding-bottom: 14px; border-bottom: 1px solid var(--line-light); }
+.about-title { font-size: 20px; font-weight: 700; }
+.about-version { font-size: 14px; color: var(--primary); font-weight: 600; margin-top: 2px; }
+.about-section-title { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: #475467; margin: 16px 0 8px; }
+.about-table { width: 100%; border-collapse: collapse; }
+.about-table th, .about-table td { border-bottom: 1px solid var(--line-light); font-size: 13px; padding: 7px 8px; }
+.about-table th { text-align: left; width: 45%; font-weight: 600; color: #475467; text-transform: none; letter-spacing: 0; background: none; }
+.about-table td { text-align: right; color: var(--text); }

@@ -4,6 +4,7 @@ import HomeAssetsPage from './pages/HomeAssetsPage'
 import TechAssetsPage from './pages/TechAssetsPage'
 import BillsPage from './pages/BillsPage'
 import Icon from './components/Icons'
+import AboutModal from './components/AboutModal'
 import { api } from './api/client'
 import type { MetaOptions } from './types'
 import pkg from '../package.json'
@@ -19,6 +20,7 @@ const emptyMeta: MetaOptions = {
 export default function App() {
   const [tab, setTab] = useState<Tab>('dashboard')
   const [assetsOpen, setAssetsOpen] = useState(true)
+  const [aboutOpen, setAboutOpen] = useState(false)
   const [meta, setMeta] = useState<MetaOptions>(emptyMeta)
   const [openRequest, setOpenRequest] = useState<{ tab: 'home' | 'tech' | 'bills'; id: number; nonce: number } | null>(null)
 
@@ -100,8 +102,13 @@ export default function App() {
             <span>Bills</span>
           </button>
         </nav>
-        <div className="sidebar-footer">v{pkg.version}</div>
+        <div className="sidebar-footer">
+          <button className="sidebar-version" type="button" onClick={() => setAboutOpen(true)} title="About Crab Track">
+            v{pkg.version}
+          </button>
+        </div>
       </aside>
+      <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
       <main className="page">
         {tab === 'dashboard' && <Dashboard onNavigate={(t) => navTo(t)} onOpenItem={openItem} />}
         {tab === 'home' && <HomeAssetsPage meta={meta} onMetaRefresh={refreshMeta} openItemId={openRequest?.tab === 'home' ? openRequest.id : null} openNonce={openRequest?.tab === 'home' ? openRequest.nonce : undefined} onOpenConsumed={clearOpenRequest} />}

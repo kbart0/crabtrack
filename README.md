@@ -2,7 +2,7 @@
 
 A lightweight, self-hosted web app for tracking **Home Assets**, **Tech Assets**, and **Monthly Bills**.
 
-> **Current version: 1.3.1.** Version 1.0.0 was the completed baseline; further changes are tracked as new versions in [CHANGELOG.md](CHANGELOG.md).
+> **Current version: 1.3.2.** Version 1.0.0 was the completed baseline; further changes are tracked as new versions in [CHANGELOG.md](CHANGELOG.md).
 
 - **Frontend:** React + Vite (SPA)
 - **Backend:** FastAPI (Python)
@@ -42,6 +42,7 @@ A lightweight, self-hosted web app for tracking **Home Assets**, **Tech Assets**
 - Collapsible **History** section in the detail page shows field-level diffs (`old -> new`) with local browser timestamps
 - URL fields open in a new tab; IP/DNS/hostname/MAC/serial values and inputs use a code font
 - **Data** menu (Import CSV / Export CSV) on each module page: CSV import adds valid rows and reports skipped rows with reasons; exported CSV provides a ready-made template
+- Clicking the version in the lower-left sidebar opens **About Crab Track** (app + component versions, Codeberg link)
 
 ## Project structure
 
@@ -148,6 +149,10 @@ Environment variables (set in `docker-compose.yml`):
 - `UPLOAD_DIR` (default `/data/uploads`)
 - `STATIC_DIR` (default `/app/static`)
 - `TZ` (optional, defaults to `UTC`)
+
+## License
+
+Licensed under the **GNU Affero General Public License v3.0 (AGPLv3)** — see [LICENSE](LICENSE) and <https://www.gnu.org/licenses/agpl-3.0.html>.
 
 ## Notes / limitations
 - No authentication (by design for this version)

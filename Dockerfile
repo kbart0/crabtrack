@@ -22,6 +22,7 @@ RUN pip install --no-cache-dir -r /app/requirements.txt
 
 # Copy backend
 COPY backend/app /app/app
+COPY frontend/package.json /app/frontend-package.json
 
 # Copy built frontend
 COPY --from=frontend-build /frontend/dist /app/static

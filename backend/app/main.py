@@ -8,8 +8,9 @@ from fastapi.responses import FileResponse
 
 from .db import init_db
 from .routers import home_assets, tech_assets, bills, attachments, meta
+from . import about
 
-app = FastAPI(title="Home Asset Tracker")
+app = FastAPI(title="Crab Track")
 
 # CORS is mainly useful for local dev (Vite). In Docker we serve same-origin.
 app.add_middleware(
@@ -25,6 +26,7 @@ app.include_router(tech_assets.router)
 app.include_router(bills.router)
 app.include_router(attachments.router)
 app.include_router(meta.router)
+app.include_router(about.router)
 
 
 @app.on_event("startup")

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2
+- Added an **About Crab Track** modal when clicking the version number in the lower-left sidebar, showing app version, component versions, AGPLv3 license, and diagnostics (API health, start time/uptime, database path/size, uploads dir)
+- Added `GET /api/about` reporting the app version and installed component versions (Python, FastAPI, Uvicorn, SQLModel, SQLAlchemy, Pydantic, Starlette, python-multipart, SQLite, React, Vite)
+- Added a **Codeberg** button linking to https://codeberg.org/kbart/crabtrack in a new tab
+- Added `LICENSE` (AGPLv3 notice)
+
 ## 1.3.1
 - Added color-coded category pills in Home Assets, Tech Assets, Bills, and Dashboard Recently Updated tables (distinct color per category option, including custom values)
 - Colored the Add buttons: Home orange, Tech blue, Bills green
