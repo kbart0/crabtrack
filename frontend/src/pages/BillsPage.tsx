@@ -5,6 +5,7 @@ import CreatableSelect from '../components/CreatableSelect'
 import HistoryPanel from '../components/HistoryPanel'
 import DataMenu from '../components/DataMenu'
 import CsvImportModal from '../components/CsvImportModal'
+import CategoryPill from '../components/CategoryPill'
 import type { Bill, MetaOptions, HistoryEntry } from '../types'
 
 type Props = { meta: MetaOptions; onMetaRefresh: () => void; openItemId?: number | null; openNonce?: number; onOpenConsumed?: () => void }
@@ -184,7 +185,7 @@ export default function BillsPage({ meta, onMetaRefresh, openItemId, openNonce, 
         </div>
         <div className="page-actions">
           <DataMenu onImport={() => setImportOpen(true)} onExport={exportCsv} />
-          <button className="btn btn-primary" onClick={openNew}>+ Add Bill</button>
+          <button className="btn btn-bills" onClick={openNew}>+ Add Bill</button>
         </div>
       </div>
       {error && <div className="error-banner">{error}</div>}
@@ -230,7 +231,7 @@ export default function BillsPage({ meta, onMetaRefresh, openItemId, openNonce, 
                 <tr key={item.id} className={`${item.archived ? 'row-archived' : ''} ${item.id && selectedIds.has(item.id) ? 'row-selected' : ''}`.trim()}>
                   <td className="check-col"><input type="checkbox" checked={!!item.id && selectedIds.has(item.id)} onChange={() => item.id && toggleSelect(item.id)} aria-label={`Select ${item.name}`} /></td>
                   <td>{item.name}</td>
-                  <td>{item.category}</td>
+                  <td><CategoryPill category={item.category} /></td>
                   <td>{fmtMoney(item.amount)}</td>
                   <td>{item.frequency}</td>
                   <td>{item.autopay ? <span className="pill pill-yes">Yes</span> : <span className="pill pill-no">No</span>}</td>

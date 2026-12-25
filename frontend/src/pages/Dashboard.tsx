@@ -1,5 +1,6 @@
 ﻿import { useEffect, useState } from 'react'
 import { api } from '../api/client'
+import CategoryPill from '../components/CategoryPill'
 import type { Bill, HomeAsset, TechAsset } from '../types'
 
 export default function Dashboard({
@@ -53,22 +54,22 @@ export default function Dashboard({
       <div className="dashboard-cards">
         <div className="card" onClick={() => onNavigate('home')} style={{ cursor: 'pointer' }}>
           <div className="card-label">Active Home Assets</div>
-          <div className="card-value">{home.length}</div>
+          <div className="card-value text-home">{home.length}</div>
           <div className="card-sub">Appliances, furniture, tools, and more</div>
         </div>
         <div className="card" onClick={() => onNavigate('tech')} style={{ cursor: 'pointer' }}>
           <div className="card-label">Active Tech Assets</div>
-          <div className="card-value">{tech.length}</div>
+          <div className="card-value text-tech">{tech.length}</div>
           <div className="card-sub">Devices, servers, network gear, and VMs</div>
         </div>
         <div className="card" onClick={() => onNavigate('bills')} style={{ cursor: 'pointer' }}>
           <div className="card-label">Active Bills</div>
-          <div className="card-value">{bills.length}</div>
+          <div className="card-value text-bills">{bills.length}</div>
           <div className="card-sub">Recurring bill catalog entries</div>
         </div>
         <div className="card">
           <div className="card-label">Monthly Bills Total</div>
-          <div className="card-value">${monthlyTotal.toFixed(2)}</div>
+          <div className="card-value text-bills">${monthlyTotal.toFixed(2)}</div>
           <div className="card-sub">Sum of active bills with Monthly frequency (USD)</div>
         </div>
       </div>
@@ -93,9 +94,9 @@ export default function Dashboard({
             <tbody>
               {recent.map((r) => (
                 <tr key={`${r.kind}-${r.id}`} className="clickable-row" onClick={() => onOpenItem(r.kind, r.id)}>
-                  <td><span className="pill">{r.type}</span></td>
+                  <td><span className={`pill pill-${r.kind}`}>{r.type}</span></td>
                   <td>{r.name}</td>
-                  <td>{r.category}</td>
+                  <td><CategoryPill category={r.category} /></td>
                   <td className="muted">{r.updated ? new Date(r.updated + (r.updated.endsWith('Z') ? '' : 'Z')).toLocaleString() : '-'}</td>
                 </tr>
               ))}

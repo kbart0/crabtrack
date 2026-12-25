@@ -6,6 +6,7 @@ import HistoryPanel from '../components/HistoryPanel'
 import AttachmentsPanel from '../components/AttachmentsPanel'
 import DataMenu from '../components/DataMenu'
 import CsvImportModal from '../components/CsvImportModal'
+import CategoryPill from '../components/CategoryPill'
 import type { TechAsset, MetaOptions, HistoryEntry } from '../types'
 
 type Props = { meta: MetaOptions; onMetaRefresh: () => void; openItemId?: number | null; openNonce?: number; onOpenConsumed?: () => void }
@@ -218,7 +219,7 @@ export default function TechAssetsPage({ meta, onMetaRefresh, openItemId, openNo
         </div>
         <div className="page-actions">
           <DataMenu onImport={() => setImportOpen(true)} onExport={exportCsv} />
-          <button className="btn btn-primary" onClick={openNew}>+ Add Tech Asset</button>
+          <button className="btn btn-tech" onClick={openNew}>+ Add Tech Asset</button>
         </div>
       </div>
       {error && <div className="error-banner">{error}</div>}
@@ -263,7 +264,7 @@ export default function TechAssetsPage({ meta, onMetaRefresh, openItemId, openNo
                 <tr key={item.id} className={`${item.archived ? 'row-archived' : ''} ${item.id && selectedIds.has(item.id) ? 'row-selected' : ''}`.trim()}>
                   <td className="check-col"><input type="checkbox" checked={!!item.id && selectedIds.has(item.id)} onChange={() => item.id && toggleSelect(item.id)} aria-label={`Select ${item.hostname}`} /></td>
                   <td className="mono">{item.hostname}</td>
-                  <td>{item.category}</td>
+                  <td><CategoryPill category={item.category} /></td>
                   <td>{item.location}</td>
                   <td><NetworkCell item={item} /></td>
                   <td>{item.archived ? <span className="pill pill-archived">Archived</span> : <span className="pill">Active</span>}</td>

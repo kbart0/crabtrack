@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1
+- Added color-coded category pills in Home Assets, Tech Assets, Bills, and Dashboard Recently Updated tables (distinct color per category option, including custom values)
+- Colored the Add buttons: Home orange, Tech blue, Bills green
+- Colored Recently Updated type pills (Home orange, Tech blue, Bills green) and matching Dashboard count/dollar values
+
 ## 1.3.0
 - Reworked navigation into a left sidebar for **Crab Track** with icon-labeled **Dashboard**, **Assets** (sub-entries **Home** and **Tech**), and **Bills**, plus the app version at the bottom
 - Clicking a Recently Updated row or **View/Edit** now loads an inline detail/edit page in the main content area instead of opening a modal

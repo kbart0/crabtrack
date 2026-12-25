@@ -2,7 +2,7 @@
 
 A lightweight, self-hosted web app for tracking **Home Assets**, **Tech Assets**, and **Monthly Bills**.
 
-> **Current version: 1.3.0.** Version 1.0.0 was the completed baseline; further changes are tracked as new versions in [CHANGELOG.md](CHANGELOG.md).
+> **Current version: 1.3.1.** Version 1.0.0 was the completed baseline; further changes are tracked as new versions in [CHANGELOG.md](CHANGELOG.md).
 
 - **Frontend:** React + Vite (SPA)
 - **Backend:** FastAPI (Python)
@@ -34,6 +34,7 @@ A lightweight, self-hosted web app for tracking **Home Assets**, **Tech Assets**
 
 ### UI behavior
 - Left sidebar navigation for **Crab Track**: **Dashboard**, **Assets** (**Home** / **Tech**), and **Bills**, with icons and the current version at the bottom
+- Color accents: Home orange, Tech blue, Bills green (Add buttons, dashboard counts/totals, Recently Updated type pills); category values render as color-coded pills
 - Index pages show list/table with search/filter text, sortable column headers, and `Active | Archived | All` filter
 - Row actions: **View/Edit** loads an inline detail/edit page (not a modal); Recently Updated dashboard rows also load that item's detail page; select rows via checkboxes for bulk **Archive/Unarchive/Delete** (per-row Archive removed)
 - Detail view mode: top buttons `← Back`, `Edit`, `Archive/Unarchive`, `Delete`; bottom `Back`

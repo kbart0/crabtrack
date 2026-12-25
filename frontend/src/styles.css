@@ -11,6 +11,11 @@
   --danger: #dc2626;
   --danger-bg: #fef2f2;
   --success: #166534;
+  --home: #ea580c;
+  --home-dark: #c2410c;
+  --tech: #2563eb;
+  --bills: #16a34a;
+  --bills-dark: #15803d;
   --shadow: 0 1px 2px rgba(16,24,40,0.06), 0 1px 3px rgba(16,24,40,0.1);
   --radius: 10px;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -157,6 +162,12 @@ button { cursor: pointer; }
 }
 .btn-primary { background: var(--primary); color: #fff; }
 .btn-primary:hover { background: var(--primary-dark); }
+.btn-home { background: var(--home); color: #fff; }
+.btn-home:hover { background: var(--home-dark); }
+.btn-tech { background: var(--tech); color: #fff; }
+.btn-tech:hover { background: var(--primary-dark); }
+.btn-bills { background: var(--bills); color: #fff; }
+.btn-bills:hover { background: var(--bills-dark); }
 .btn-secondary { background: #fff; border-color: var(--line); color: var(--text); }
 .btn-secondary:hover { background: #f8fafc; }
 .btn-danger { background: #fff; border-color: #fecaca; color: #b91c1c; }
@@ -204,6 +215,21 @@ tbody tr:hover { background: #fafcff; }
 .pill-archived { background: #fff7ed; color: #9a3412; border-color: #fed7aa; }
 .pill-yes { background: #ecfdf3; color: #166534; border-color: #bbf7d0; }
 .pill-no { background: #f8fafc; color: #667085; }
+.pill-home { background: #fff7ed; color: var(--home-dark); border-color: #fed7aa; }
+.pill-tech { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.pill-bills { background: #f0fdf4; color: var(--bills-dark); border-color: #bbf7d0; }
+.category-pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.text-home { color: var(--home-dark); }
+.text-tech { color: var(--primary-dark); }
+.text-bills { color: var(--bills-dark); }
 
 .error-banner {
   margin-bottom: 12px;
@@ -495,3 +521,8 @@ tbody tr:hover { background: #fafcff; }
   font-family: var(--font-mono);
   font-size: 0.94em;
 }
+
+/* Dashboard card value accents (override .card-value base color) */
+.card-value.text-home { color: var(--home-dark); }
+.card-value.text-tech { color: var(--primary-dark); }
+.card-value.text-bills { color: var(--bills-dark); }
