@@ -223,25 +223,21 @@ export default function BillsPage({ meta, onMetaRefresh, openItemId, openNonce, 
                 <th className="sortable" onClick={() => toggleSort('frequency')}>Frequency <span className="sort-indicator">{ind('frequency')}</span></th>
                 <th className="sortable" onClick={() => toggleSort('autopay')}>Autopay <span className="sort-indicator">{ind('autopay')}</span></th>
                 <th>Status</th>
-                <th style={{textAlign:'right'}}>Actions</th>
               </tr>
             </thead>
             <tbody>
               {items.map(item => (
-                <tr key={item.id} className={`${item.archived ? 'row-archived' : ''} ${item.id && selectedIds.has(item.id) ? 'row-selected' : ''}`.trim()}>
-                  <td className="check-col"><input type="checkbox" checked={!!item.id && selectedIds.has(item.id)} onChange={() => item.id && toggleSelect(item.id)} aria-label={`Select ${item.name}`} /></td>
+                <tr key={item.id} className={`clickable-row ${item.archived ? 'row-archived' : ''} ${item.id && selectedIds.has(item.id) ? 'row-selected' : ''}`.trim()} onClick={() => openView(item)}>
+                  <td className="check-col" onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={!!item.id && selectedIds.has(item.id)} onChange={() => item.id && toggleSelect(item.id)} aria-label={`Select ${item.name}`} /></td>
                   <td>{item.name}</td>
                   <td><CategoryPill category={item.category} /></td>
                   <td>{fmtMoney(item.amount)}</td>
                   <td>{item.frequency}</td>
                   <td>{item.autopay ? <span className="pill pill-yes">Yes</span> : <span className="pill pill-no">No</span>}</td>
                   <td>{item.archived ? <span className="pill pill-archived">Archived</span> : <span className="pill">Active</span>}</td>
-                  <td className="actions-cell">
-                    <button className="btn btn-secondary btn-small" onClick={() => openView(item)}>View/Edit</button>
-                  </td>
                 </tr>
               ))}
-              {!loading && items.length === 0 && <tr><td colSpan={8} className="empty">No bills found.</td></tr>}
+              {!loading && items.length === 0 && <tr><td colSpan={7} className="empty">No bills found.</td></tr>}
             </tbody>
           </table>
         </div>

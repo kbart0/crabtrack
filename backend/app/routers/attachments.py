@@ -56,9 +56,14 @@ async def upload_attachment(
 
 
 @router.get("/attachments/{attachment_id}")
-def download_attachment(attachment_id: int, session: Session = Depends(get_session)):
+def download_attachment(attachment_id: int, download: bool = False, session: Session = Depends(get_session)):
     row = get_or_404(session, Attachment, attachment_id)
-    return FileResponse(path=row.stored_path, filename=row.original_name, media_type=row.content_type or "application/octet-stream")
+    return FileResponse(
+        path=row.stored_path,
+        filename=row.original_name,
+        media_type=row.content_type or "application/octet-stream",
+        content_disposition_type="attachment" if download else "inline",
+    )
 
 
 @router.delete("/attachments/{attachment_id}")

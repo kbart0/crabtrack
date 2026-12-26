@@ -256,24 +256,20 @@ export default function TechAssetsPage({ meta, onMetaRefresh, openItemId, openNo
                 <th className="sortable" onClick={() => toggleSort('location')}>Location <span className="sort-indicator">{ind('location')}</span></th>
                 <th>Network</th>
                 <th>Status</th>
-                <th style={{textAlign:'right'}}>Actions</th>
               </tr>
             </thead>
             <tbody>
               {items.map(item => (
-                <tr key={item.id} className={`${item.archived ? 'row-archived' : ''} ${item.id && selectedIds.has(item.id) ? 'row-selected' : ''}`.trim()}>
-                  <td className="check-col"><input type="checkbox" checked={!!item.id && selectedIds.has(item.id)} onChange={() => item.id && toggleSelect(item.id)} aria-label={`Select ${item.hostname}`} /></td>
+                <tr key={item.id} className={`clickable-row ${item.archived ? 'row-archived' : ''} ${item.id && selectedIds.has(item.id) ? 'row-selected' : ''}`.trim()} onClick={() => openView(item)}>
+                  <td className="check-col" onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={!!item.id && selectedIds.has(item.id)} onChange={() => item.id && toggleSelect(item.id)} aria-label={`Select ${item.hostname}`} /></td>
                   <td className="mono">{item.hostname}</td>
                   <td><CategoryPill category={item.category} /></td>
                   <td>{item.location}</td>
                   <td><NetworkCell item={item} /></td>
                   <td>{item.archived ? <span className="pill pill-archived">Archived</span> : <span className="pill">Active</span>}</td>
-                  <td className="actions-cell">
-                    <button className="btn btn-secondary btn-small" onClick={() => openView(item)}>View/Edit</button>
-                  </td>
                 </tr>
               ))}
-              {!loading && items.length === 0 && <tr><td colSpan={7} className="empty">No tech assets found.</td></tr>}
+              {!loading && items.length === 0 && <tr><td colSpan={6} className="empty">No tech assets found.</td></tr>}
             </tbody>
           </table>
         </div>

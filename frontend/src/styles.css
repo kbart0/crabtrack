@@ -383,6 +383,37 @@ tbody tr:hover { background: #fafcff; }
 .photo-card .photo-caption { padding: 6px 8px; font-size: 12px; }
 .photo-card .photo-caption a { color: #1d4ed8; text-decoration: none; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .photo-card .photo-actions { padding: 0 8px 8px; }
+.photo-thumb { display: block; width: 100%; padding: 0; border: none; background: none; cursor: zoom-in; }
+.photo-thumb:hover img { filter: brightness(0.96); }
+.photo-name-btn { border: none; background: none; padding: 0; margin: 0; font: inherit; color: #1d4ed8; cursor: pointer; text-align: left; display: block; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.photo-name-btn:hover { text-decoration: underline; }
+
+/* Photo lightbox */
+.lightbox-backdrop { z-index: 200; }
+.lightbox {
+  width: min(1100px, 100%);
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+  overflow: hidden;
+}
+.lightbox-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #fff;
+}
+.lightbox-title { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lightbox-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.lightbox-body { padding: 16px; overflow: auto; display: flex; align-items: center; justify-content: center; background: #f8fafc; }
+.lightbox-image { max-width: 100%; max-height: calc(100vh - 180px); width: auto; height: auto; object-fit: contain; display: block; border-radius: 4px; }
 .upload-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
 /* History */

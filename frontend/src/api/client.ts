@@ -31,7 +31,7 @@ export const api = {
     const res = await fetch(url, { method: 'POST', body: fd })
     return handle<T>(res)
   },
-  downloadUrl: (attachmentId: number) => `/api/attachments/${attachmentId}`,
+  downloadUrl: (attachmentId: number, download = false) => `/api/attachments/${attachmentId}${download ? '?download=1' : ''}`,
   importCsv: <T>(entity: 'home-assets' | 'tech-assets' | 'bills', file: File) => {
     const fd = new FormData()
     fd.append('file', file)

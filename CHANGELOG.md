@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.3
+- Home Asset photo thumbnails now open a larger in-app preview (lightbox) with a **Download** button and ESC/click-outside to close
+
 ## 1.3.2
 - Added an **About Crab Track** modal when clicking the version number in the lower-left sidebar, showing app version, component versions, AGPLv3 license, and diagnostics (API health, start time/uptime, database path/size, uploads dir)
 - Added `GET /api/about` reporting the app version and installed component versions (Python, FastAPI, Uvicorn, SQLModel, SQLAlchemy, Pydantic, Starlette, python-multipart, SQLite, React, Vite)

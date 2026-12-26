@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from '../api/client'
 import FilePicker from './FilePicker'
 import type { Attachment } from '../types'
@@ -18,6 +18,14 @@ export default function AttachmentsPanel({
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [preview, setPreview] = useState<Attachment | null>(null)
+
+  useEffect(() => {
+    if (!preview) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPreview(null) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [preview])
 
   const upload = async (file: File | null) => {
     if (!file || !ownerId) return
@@ -62,24 +70,43 @@ export default function AttachmentsPanel({
       {error && <div className="error-banner" style={{marginTop:10}}>{error}</div>}
 
       {isPhoto ? (
-        <div className="photo-grid">
-          {filtered.map((a) => (
-            <div className="photo-card" key={a.id}>
-              <a href={api.downloadUrl(a.id)} target="_blank" rel="noreferrer">
-                <img src={api.downloadUrl(a.id)} alt={a.original_name} loading="lazy" />
-              </a>
-              <div className="photo-caption">
-                <a href={api.downloadUrl(a.id)} target="_blank" rel="noreferrer" title={a.original_name}>{a.original_name}</a>
-              </div>
-              {ownerId && !disabled && (
-                <div className="photo-actions">
-                  <button className="btn btn-danger btn-small" onClick={() => remove(a.id)} disabled={busy}>Delete</button>
+        <>
+          <div className="photo-grid">
+            {filtered.map((a) => (
+              <div className="photo-card" key={a.id}>
+                <button type="button" className="photo-thumb" onClick={() => setPreview(a)} aria-label={`Preview ${a.original_name}`}>
+                  <img src={api.downloadUrl(a.id)} alt={a.original_name} loading="lazy" />
+                </button>
+                <div className="photo-caption">
+                  <button type="button" className="photo-name-btn" onClick={() => setPreview(a)} title={a.original_name}>{a.original_name}</button>
                 </div>
-              )}
+                {ownerId && !disabled && (
+                  <div className="photo-actions">
+                    <button className="btn btn-danger btn-small" onClick={() => remove(a.id)} disabled={busy}>Delete</button>
+                  </div>
+                )}
+              </div>
+            ))}
+            {filtered.length === 0 && <div className="muted" style={{marginTop:10}}>No photos yet.</div>}
+          </div>
+
+          {preview && (
+            <div className="modal-backdrop lightbox-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setPreview(null) }}>
+              <div className="lightbox" role="dialog" aria-modal="true" aria-label={preview.original_name}>
+                <div className="lightbox-header">
+                  <div className="lightbox-title" title={preview.original_name}>{preview.original_name}</div>
+                  <div className="lightbox-actions">
+                    <a className="btn btn-secondary btn-small" href={api.downloadUrl(preview.id, true)} download={preview.original_name}>Download</a>
+                    <button className="btn btn-secondary btn-small" type="button" onClick={() => setPreview(null)}>Close</button>
+                  </div>
+                </div>
+                <div className="lightbox-body">
+                  <img src={api.downloadUrl(preview.id)} alt={preview.original_name} className="lightbox-image" />
+                </div>
+              </div>
             </div>
-          ))}
-          {filtered.length === 0 && <div className="muted" style={{marginTop:10}}>No photos yet.</div>}
-        </div>
+          )}
+        </>
       ) : (
         <ul className="file-list">
           {filtered.map((a) => (

@@ -36,7 +36,7 @@ A lightweight, self-hosted web app for tracking **Home Assets**, **Tech Assets**
 - Left sidebar navigation for **Crab Track**: **Dashboard**, **Assets** (**Home** / **Tech**), and **Bills**, with icons and the current version at the bottom
 - Color accents: Home orange, Tech blue, Bills green (Add buttons, dashboard counts/totals, Recently Updated type pills); category values render as color-coded pills
 - Index pages show list/table with search/filter text, sortable column headers, and `Active | Archived | All` filter
-- Row actions: **View/Edit** loads an inline detail/edit page (not a modal); Recently Updated dashboard rows also load that item's detail page; select rows via checkboxes for bulk **Archive/Unarchive/Delete** (per-row Archive removed)
+- Row click opens an inline detail/edit page (same as Dashboard Recently Updated rows); select rows via checkboxes for bulk **Archive/Unarchive/Delete** (per-row Archive removed)
 - Detail view mode: top buttons `← Back`, `Edit`, `Archive/Unarchive`, `Delete`; bottom `Back`
 - Detail edit/create mode: bottom `Cancel` / `Save`
 - Collapsible **History** section in the detail page shows field-level diffs (`old -> new`) with local browser timestamps
