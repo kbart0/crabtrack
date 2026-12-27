@@ -1,7 +1,14 @@
 # Changelog
 
+## 1.4.0
+- Mobile optimization: Home Assets, Tech Assets, Bills, and Dashboard Recently Updated tables now render as stacked cards on narrow screens (no horizontal scrolling), keeping sort controls, select-all/check-boxes, and row-click detail views
+- Mobile-only navigation toolbar: compact sticky top bar with app version and a collapsible hamburger menu; tighter toolbar, bulk-action, dashboard card, modal, and detail spacing on phones
+- Fixed mobile card rows overflowing the right edge of the table/panel
+
 ## 1.3.3
 - Home Asset photo thumbnails now open a larger in-app preview (lightbox) with a **Download** button and ESC/click-outside to close
+- Removed underline styling from anchor-styled buttons (lightbox Download, About GitHub)
+- Changed the About modal link button from Codeberg to **GitHub** (https://github.com/kbart0/crabtrack)
 
 ## 1.3.2
 - Added an **About Crab Track** modal when clicking the version number in the lower-left sidebar, showing app version, component versions, AGPLv3 license, and diagnostics (API health, start time/uptime, database path/size, uploads dir)

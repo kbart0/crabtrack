@@ -246,7 +246,7 @@ export default function TechAssetsPage({ meta, onMetaRefresh, openItemId, openNo
             </div>
           </div>
         )}
-        <div className="table-wrap">
+        <div className="table-wrap mobile-cards">
           <table>
             <thead>
               <tr>
@@ -262,11 +262,11 @@ export default function TechAssetsPage({ meta, onMetaRefresh, openItemId, openNo
               {items.map(item => (
                 <tr key={item.id} className={`clickable-row ${item.archived ? 'row-archived' : ''} ${item.id && selectedIds.has(item.id) ? 'row-selected' : ''}`.trim()} onClick={() => openView(item)}>
                   <td className="check-col" onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={!!item.id && selectedIds.has(item.id)} onChange={() => item.id && toggleSelect(item.id)} aria-label={`Select ${item.hostname}`} /></td>
-                  <td className="mono">{item.hostname}</td>
-                  <td><CategoryPill category={item.category} /></td>
-                  <td>{item.location}</td>
-                  <td><NetworkCell item={item} /></td>
-                  <td>{item.archived ? <span className="pill pill-archived">Archived</span> : <span className="pill">Active</span>}</td>
+                  <td className="mono card-title" data-label="Hostname">{item.hostname}</td>
+                  <td data-label="Category"><CategoryPill category={item.category} /></td>
+                  <td data-label="Location">{item.location}</td>
+                  <td data-label="Network"><NetworkCell item={item} /></td>
+                  <td data-label="Status">{item.archived ? <span className="pill pill-archived">Archived</span> : <span className="pill">Active</span>}</td>
                 </tr>
               ))}
               {!loading && items.length === 0 && <tr><td colSpan={6} className="empty">No tech assets found.</td></tr>}

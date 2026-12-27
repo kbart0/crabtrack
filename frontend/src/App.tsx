@@ -20,11 +20,12 @@ const emptyMeta: MetaOptions = {
 export default function App() {
   const [tab, setTab] = useState<Tab>('dashboard')
   const [assetsOpen, setAssetsOpen] = useState(true)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const [meta, setMeta] = useState<MetaOptions>(emptyMeta)
   const [openRequest, setOpenRequest] = useState<{ tab: 'home' | 'tech' | 'bills'; id: number; nonce: number } | null>(null)
 
-  const navTo = (t: Tab) => { setTab(t); setOpenRequest(null) }
+  const navTo = (t: Tab) => { setTab(t); setOpenRequest(null); setMobileNavOpen(false) }
 
   const refreshMeta = async () => {
     try {
@@ -40,6 +41,7 @@ export default function App() {
   const openItem = (t: 'home' | 'tech' | 'bills', id: number) => {
     setTab(t)
     if (t === 'home' || t === 'tech') setAssetsOpen(true)
+    setMobileNavOpen(false)
     setOpenRequest({ tab: t, id, nonce: Date.now() })
   }
 
@@ -47,10 +49,16 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
+      <aside className={`sidebar ${mobileNavOpen ? 'mobile-open' : ''}`}>
         <div className="sidebar-brand">
           <span className="brand-crab" aria-hidden="true">🦀</span>
           <h1>Crab Track</h1>
+          <button className="sidebar-version mobile-version" type="button" onClick={() => setAboutOpen(true)} title="About Crab Track">
+            v{pkg.version}
+          </button>
+          <button className="mobile-menu-btn" type="button" aria-label="Toggle navigation" aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen(o => !o)}>
+            <Icon name="menu" />
+          </button>
         </div>
         <nav className="sidebar-nav" aria-label="Main navigation">
           <button

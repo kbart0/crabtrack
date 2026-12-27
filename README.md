@@ -2,7 +2,7 @@
 
 A lightweight, self-hosted web app for tracking **Home Assets**, **Tech Assets**, and **Monthly Bills**.
 
-> **Current version: 1.3.2.** Version 1.0.0 was the completed baseline; further changes are tracked as new versions in [CHANGELOG.md](CHANGELOG.md).
+> **Current version: 1.4.0.** Version 1.0.0 was the completed baseline; further changes are tracked as new versions in [CHANGELOG.md](CHANGELOG.md).
 
 - **Frontend:** React + Vite (SPA)
 - **Backend:** FastAPI (Python)
@@ -42,7 +42,8 @@ A lightweight, self-hosted web app for tracking **Home Assets**, **Tech Assets**
 - Collapsible **History** section in the detail page shows field-level diffs (`old -> new`) with local browser timestamps
 - URL fields open in a new tab; IP/DNS/hostname/MAC/serial values and inputs use a code font
 - **Data** menu (Import CSV / Export CSV) on each module page: CSV import adds valid rows and reports skipped rows with reasons; exported CSV provides a ready-made template
-- Clicking the version in the lower-left sidebar opens **About Crab Track** (app + component versions, Codeberg link)
+- Clicking the version in the lower-left sidebar opens **About Crab Track** (app + component versions, GitHub link)
+- **Mobile layout**: compact sticky navigation toolbar with collapsible menu; tables switch to stacked cards (no horizontal scrolling) while keeping sorting, selection, and row-click detail views
 
 ## Project structure
 

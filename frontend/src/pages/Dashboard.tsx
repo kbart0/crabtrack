@@ -81,9 +81,9 @@ export default function Dashboard({
             <span className="muted">Latest active items across all sections (click to view)</span>
           </div>
         </div>
-        <div className="table-wrap">
+        <div className="table-wrap mobile-cards">
           <table>
-            <thead>
+            <thead className="plain-head">
               <tr>
                 <th>Type</th>
                 <th>Name</th>
@@ -94,10 +94,10 @@ export default function Dashboard({
             <tbody>
               {recent.map((r) => (
                 <tr key={`${r.kind}-${r.id}`} className="clickable-row" onClick={() => onOpenItem(r.kind, r.id)}>
-                  <td><span className={`pill pill-${r.kind}`}>{r.type}</span></td>
-                  <td>{r.name}</td>
-                  <td><CategoryPill category={r.category} /></td>
-                  <td className="muted">{r.updated ? new Date(r.updated + (r.updated.endsWith('Z') ? '' : 'Z')).toLocaleString() : '-'}</td>
+                  <td data-label="Type"><span className={`pill pill-${r.kind}`}>{r.type}</span></td>
+                  <td data-label="Name">{r.name}</td>
+                  <td data-label="Category"><CategoryPill category={r.category} /></td>
+                  <td data-label="Updated" className="muted">{r.updated ? new Date(r.updated + (r.updated.endsWith('Z') ? '' : 'Z')).toLocaleString() : '-'}</td>
                 </tr>
               ))}
               {recent.length === 0 && (

@@ -15,7 +15,7 @@ type AboutInfo = {
   upload_dir: string
 }
 
-const CODEBERG_URL = 'https://codeberg.org/kbart/crabtrack'
+const GITHUB_URL = 'https://github.com/kbart0/crabtrack'
 const LICENSE_URL = 'https://www.gnu.org/licenses/agpl-3.0.html'
 
 function fmtSize(bytes?: number | null) {
@@ -81,13 +81,12 @@ export default function AboutModal({ open, onClose }: { open: boolean; onClose: 
       onClose={onClose}
       footer={
         <>
-          <a className="btn btn-secondary" href={CODEBERG_URL} target="_blank" rel="noopener noreferrer">Codeberg</a>
+          <a className="btn btn-secondary" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
           <button className="btn btn-primary" type="button" onClick={onClose}>Close</button>
         </>
       }
     >
       <div className="about-app">
-        <div className="about-title">Crab Track</div>
         <div className="about-version">Version {appVersion}</div>
         <p className="muted" style={{ margin: '10px 0 0' }}>
           A lightweight, self-hosted tracker for home assets, tech assets, and recurring bills.
