@@ -233,19 +233,21 @@ export default function TechAssetsPage({ meta, onMetaRefresh, openItemId, openNo
               <option value="all">All</option>
             </select>
           </div>
-          <div className="toolbar-right muted">{loading ? 'Loading...' : `${items.length} item(s)`}</div>
-        </div>
-        {selectedIds.size > 0 && (
-          <div className="bulk-bar">
-            <span className="bulk-count">{selectedIds.size} selected</span>
-            <div className="bulk-actions">
-              <button className="btn btn-secondary btn-small" onClick={() => bulkArchive(true)}>Archive</button>
-              <button className="btn btn-secondary btn-small" onClick={() => bulkArchive(false)}>Unarchive</button>
-              <button className="btn btn-danger btn-small" onClick={bulkDelete}>Delete</button>
-              <button className="btn btn-secondary btn-small" onClick={() => setSelectedIds(new Set())}>Clear</button>
-            </div>
+          <div className={`toolbar-right ${selectedIds.size > 0 ? 'has-selection' : ''}`}>
+            <span className="muted toolbar-count">{loading ? 'Loading...' : `${items.length} item(s)`}</span>
+            {selectedIds.size > 0 && (
+              <>
+                <span className="bulk-count">{selectedIds.size} selected</span>
+                <div className="bulk-actions">
+                  <button className="btn btn-secondary btn-small" onClick={() => bulkArchive(true)}>Archive</button>
+                  <button className="btn btn-secondary btn-small" onClick={() => bulkArchive(false)}>Unarchive</button>
+                  <button className="btn btn-danger btn-small" onClick={bulkDelete}>Delete</button>
+                  <button className="btn btn-secondary btn-small" onClick={() => setSelectedIds(new Set())}>Clear</button>
+                </div>
+              </>
+            )}
           </div>
-        )}
+        </div>
         <div className="table-wrap mobile-cards">
           <table>
             <thead>

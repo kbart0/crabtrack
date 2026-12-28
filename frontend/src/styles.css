@@ -146,6 +146,7 @@ button { cursor: pointer; }
   flex-wrap: wrap;
 }
 .toolbar-left, .toolbar-right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.toolbar-right { justify-content: flex-end; flex-wrap: nowrap; white-space: nowrap; }
 .search-input {
   min-width: 280px;
   padding: 9px 12px;
@@ -507,10 +508,12 @@ tbody tr:hover { background: #fafcff; }
   .toolbar { padding: 10px 12px; gap: 8px; }
   .toolbar-left { flex: 1 1 100%; }
   .search-input { min-width: 0; width: 100%; }
-  .toolbar-right { font-size: 12px; }
-  .bulk-bar { padding: 10px 12px; }
-  .bulk-actions { flex: 1 1 100%; }
-  .bulk-actions .btn { flex: 1 1 40%; }
+  .toolbar-right { flex: 1 1 100%; justify-content: flex-start; min-height: 32px; gap: 6px; }
+  .toolbar-count { font-size: 12px; }
+  .toolbar-right.has-selection .toolbar-count { display: none; }
+  .bulk-count { font-size: 12px; }
+  .bulk-actions { overflow-x: auto; max-width: 100%; }
+  .bulk-actions .btn { flex: 0 0 auto; padding: 6px 8px; font-size: 12px; }
   .dashboard-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
   .card { padding: 14px; }
   .card-value { font-size: 26px; }
@@ -528,6 +531,10 @@ tbody tr:hover { background: #fafcff; }
   .lightbox-image { max-height: calc(100vh - 170px); }
   .details-grid { grid-template-columns: 1fr; gap: 2px; }
   .details-label { margin-top: 8px; }
+}
+
+@media (min-width: 801px) and (max-width: 1100px) {
+  .toolbar-right { flex-wrap: wrap; justify-content: flex-end; white-space: normal; }
 }
 
 /* Mobile card tables: no horizontal scrolling */
@@ -637,18 +644,8 @@ tbody tr:hover { background: #fafcff; }
 /* Multi-select / bulk actions */
 .check-col { width: 40px; text-align: center; }
 .check-col input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
-.bulk-bar {
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--line-light);
-  background: #eff6ff;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.bulk-count { font-size: 14px; font-weight: 600; color: #1d4ed8; }
-.bulk-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.bulk-count { font-size: 13px; font-weight: 600; color: #1d4ed8; }
+.bulk-actions { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
 .row-selected { background: #eff6ff !important; }
 
 /* Inline detail / edit page */

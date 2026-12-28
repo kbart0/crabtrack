@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.1
+- Moved bulk **Archive / Unarchive / Delete / Clear** buttons into the toolbar row next to the item count (removed the separate bulk-action bar), so selecting a checkbox no longer shifts the table down
+
 ## 1.4.0
 - Mobile optimization: Home Assets, Tech Assets, Bills, and Dashboard Recently Updated tables now render as stacked cards on narrow screens (no horizontal scrolling), keeping sort controls, select-all/check-boxes, and row-click detail views
 - Mobile-only navigation toolbar: compact sticky top bar with app version and a collapsible hamburger menu; tighter toolbar, bulk-action, dashboard card, modal, and detail spacing on phones
