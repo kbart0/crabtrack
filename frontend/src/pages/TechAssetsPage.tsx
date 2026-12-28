@@ -37,7 +37,7 @@ function display(v?: string | null) { return v && String(v).trim() ? v : '-' }
 function NetworkCell({ item }: { item: TechAsset }) {
   const parts = [
     item.ip_address ? { label: 'IP', value: item.ip_address } : null,
-    item.internal_dns ? { label: 'DNS', value: item.internal_dns } : null,
+    item.internal_dns ? { label: 'Internal', value: item.internal_dns } : null,
     item.tailscale_dns ? { label: 'TS', value: item.tailscale_dns } : null,
   ].filter(Boolean) as { label: string; value: string }[]
   if (parts.length === 0) return <span className="muted">-</span>
@@ -264,11 +264,11 @@ export default function TechAssetsPage({ meta, onMetaRefresh, openItemId, openNo
               {items.map(item => (
                 <tr key={item.id} className={`clickable-row ${item.archived ? 'row-archived' : ''} ${item.id && selectedIds.has(item.id) ? 'row-selected' : ''}`.trim()} onClick={() => openView(item)}>
                   <td className="check-col" onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={!!item.id && selectedIds.has(item.id)} onChange={() => item.id && toggleSelect(item.id)} aria-label={`Select ${item.hostname}`} /></td>
-                  <td className="mono card-title" data-label="Hostname">{item.hostname}</td>
+                  <td className="mono card-title name-cell" data-label="Hostname">{item.hostname}</td>
                   <td data-label="Category"><CategoryPill category={item.category} /></td>
-                  <td data-label="Location">{item.location}</td>
+                  <td data-label="Location">{item.location ? <span className="pill-location">{item.location}</span> : <span className="muted">-</span>}</td>
                   <td data-label="Network"><NetworkCell item={item} /></td>
-                  <td data-label="Status">{item.archived ? <span className="pill pill-archived">Archived</span> : <span className="pill">Active</span>}</td>
+                  <td data-label="Status"><span className="pill-rect">{item.archived ? 'Archived' : 'Active'}</span></td>
                 </tr>
               ))}
               {!loading && items.length === 0 && <tr><td colSpan={6} className="empty">No tech assets found.</td></tr>}
@@ -312,11 +312,11 @@ export default function TechAssetsPage({ meta, onMetaRefresh, openItemId, openNo
           <label className="field"><span className="field-label">Serial Number</span><input type="text" className="mono" disabled={mode === 'view'} value={current.serial_number || ''} onChange={e => set('serial_number', e.target.value)} /></label>
 
           <div className="section-title">Network</div>
-          <label className="field"><span className="field-label">IP Address</span><input type="text" className="mono" disabled={mode === 'view'} value={current.ip_address || ''} onChange={e => set('ip_address', e.target.value)} placeholder="e.g. 192.168.1.10" /></label>
-          <label className="field"><span className="field-label">Internal DNS</span><input type="text" className="mono" disabled={mode === 'view'} value={current.internal_dns || ''} onChange={e => set('internal_dns', e.target.value)} placeholder="e.g. server.local.example.com" /></label>
-          <label className="field"><span className="field-label">Tailscale IP</span><input type="text" className="mono" disabled={mode === 'view'} value={current.tailscale_ip || ''} onChange={e => set('tailscale_ip', e.target.value)} placeholder="e.g. 100.x.y.z" /></label>
-          <label className="field"><span className="field-label">Tailscale DNS</span><input type="text" className="mono" disabled={mode === 'view'} value={current.tailscale_dns || ''} onChange={e => set('tailscale_dns', e.target.value)} placeholder="e.g. host.ts.net" /></label>
-          <label className="field"><span className="field-label">MAC Address</span><input type="text" className="mono" disabled={mode === 'view'} value={current.mac_address || ''} onChange={e => set('mac_address', e.target.value)} placeholder="e.g. AA:BB:CC:DD:EE:FF" /></label>
+          <label className="field"><span className="field-label">IP Address</span><input type="text" className="mono" disabled={mode === 'view'} value={current.ip_address || ''} onChange={e => set('ip_address', e.target.value)} placeholder={mode !== 'view' ? 'e.g. 192.168.1.10' : undefined} /></label>
+          <label className="field"><span className="field-label">Internal DNS</span><input type="text" className="mono" disabled={mode === 'view'} value={current.internal_dns || ''} onChange={e => set('internal_dns', e.target.value)} placeholder={mode !== 'view' ? 'e.g. server.local.example.com' : undefined} /></label>
+          <label className="field"><span className="field-label">Tailscale IP</span><input type="text" className="mono" disabled={mode === 'view'} value={current.tailscale_ip || ''} onChange={e => set('tailscale_ip', e.target.value)} placeholder={mode !== 'view' ? 'e.g. 100.x.y.z' : undefined} /></label>
+          <label className="field"><span className="field-label">Tailscale DNS</span><input type="text" className="mono" disabled={mode === 'view'} value={current.tailscale_dns || ''} onChange={e => set('tailscale_dns', e.target.value)} placeholder={mode !== 'view' ? 'e.g. host.ts.net' : undefined} /></label>
+          <label className="field"><span className="field-label">MAC Address</span><input type="text" className="mono" disabled={mode === 'view'} value={current.mac_address || ''} onChange={e => set('mac_address', e.target.value)} placeholder={mode !== 'view' ? 'e.g. AA:BB:CC:DD:EE:FF' : undefined} /></label>
 
           <div className="section-title">Hardware / OS</div>
           <label className="field"><span className="field-label">OS</span><input type="text" disabled={mode === 'view'} value={current.os || ''} onChange={e => set('os', e.target.value)} /></label>

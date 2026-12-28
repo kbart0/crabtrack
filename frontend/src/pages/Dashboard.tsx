@@ -95,7 +95,7 @@ export default function Dashboard({
               {recent.map((r) => (
                 <tr key={`${r.kind}-${r.id}`} className="clickable-row" onClick={() => onOpenItem(r.kind, r.id)}>
                   <td data-label="Type"><span className={`pill pill-${r.kind}`}>{r.type}</span></td>
-                  <td data-label="Name">{r.name}</td>
+                  <td data-label="Name" className="name-cell">{r.name}</td>
                   <td data-label="Category"><CategoryPill category={r.category} /></td>
                   <td data-label="Updated" className="muted">{r.updated ? new Date(r.updated + (r.updated.endsWith('Z') ? '' : 'Z')).toLocaleString() : '-'}</td>
                 </tr>

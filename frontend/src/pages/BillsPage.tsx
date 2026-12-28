@@ -231,12 +231,12 @@ export default function BillsPage({ meta, onMetaRefresh, openItemId, openNonce, 
               {items.map(item => (
                 <tr key={item.id} className={`clickable-row ${item.archived ? 'row-archived' : ''} ${item.id && selectedIds.has(item.id) ? 'row-selected' : ''}`.trim()} onClick={() => openView(item)}>
                   <td className="check-col" onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={!!item.id && selectedIds.has(item.id)} onChange={() => item.id && toggleSelect(item.id)} aria-label={`Select ${item.name}`} /></td>
-                  <td className="card-title" data-label="Name">{item.name}</td>
+                  <td className="card-title name-cell" data-label="Name">{item.name}</td>
                   <td data-label="Category"><CategoryPill category={item.category} /></td>
                   <td data-label="Amount">{fmtMoney(item.amount)}</td>
-                  <td data-label="Frequency">{item.frequency}</td>
-                  <td data-label="Autopay">{item.autopay ? <span className="pill pill-yes">Yes</span> : <span className="pill pill-no">No</span>}</td>
-                  <td data-label="Status">{item.archived ? <span className="pill pill-archived">Archived</span> : <span className="pill">Active</span>}</td>
+                  <td data-label="Frequency"><span className="pill-rect">{item.frequency}</span></td>
+                  <td data-label="Autopay"><span className="pill-rect pill-rect-green">{item.autopay ? 'Yes' : 'No'}</span></td>
+                  <td data-label="Status"><span className="pill-rect">{item.archived ? 'Archived' : 'Active'}</span></td>
                 </tr>
               ))}
               {!loading && items.length === 0 && <tr><td colSpan={7} className="empty">No bills found.</td></tr>}

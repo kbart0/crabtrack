@@ -234,6 +234,29 @@ tbody tr:hover { background: #fafcff; }
 .pill-archived { background: #fff7ed; color: #9a3412; border-color: #fed7aa; }
 .pill-yes { background: #ecfdf3; color: #166534; border-color: #bbf7d0; }
 .pill-no { background: #f8fafc; color: #667085; }
+.pill-location {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #f2f4f7;
+  color: #475467;
+  border: 1px solid #e4e7ec;
+}
+.pill-rect {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #f2f4f7;
+  color: #475467;
+  border: 1px solid #e4e7ec;
+  white-space: nowrap;
+}
+.pill-rect-green { background: #ecfdf3; color: #166534; border-color: #bbf7d0; }
+.name-cell { font-weight: 700; }
 .pill-home { background: #fff7ed; color: var(--home-dark); border-color: #fed7aa; }
 .pill-tech { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
 .pill-bills { background: #f0fdf4; color: var(--bills-dark); border-color: #bbf7d0; }
