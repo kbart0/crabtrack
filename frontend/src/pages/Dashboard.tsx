@@ -82,7 +82,7 @@ export default function Dashboard({
           </div>
         </div>
         <div className="table-wrap mobile-cards">
-          <table>
+          <table className="recent-table">
             <thead className="plain-head">
               <tr>
                 <th>Type</th>

@@ -12,7 +12,7 @@ from ..models import Bill
 from ..schemas import BillCreate, BillOut, BillUpdate, HistoryEntryOut, ImportResult
 from ..services.common import get_or_404, list_history, normalize_empty
 from ..services.csv_import import import_csv_rows
-from ..services.history import diff_models, record_history
+from ..services.history import creation_changes, diff_models, record_history
 
 router = APIRouter(prefix="/api/bills", tags=["bills"])
 
@@ -78,9 +78,7 @@ def create_bill(payload: BillCreate, session: Session = Depends(get_session)):
     session.add(obj)
     session.commit()
     session.refresh(obj)
-    record_history(session, entity_type="bill", entity_id=obj.id, action="created", changes=[
-        {"field": k, "old": None, "new": getattr(obj, k)} for k in ["name","category","amount"]
-    ])
+    record_history(session, entity_type="bill", entity_id=obj.id, action="created", changes=creation_changes(obj, FIELDS))
     session.commit()
     session.refresh(obj)
     return _serialize(obj)
@@ -116,7 +114,7 @@ def import_bills(file: UploadFile = File(...), session: Session = Depends(get_se
         create_schema=BillCreate,
         entity_type="bill",
         allowed_fields=set(FIELDS),
-        key_fields=["name", "category", "amount"],
+        fields=FIELDS,
         normalize=_normalize_payload,
     )
 

@@ -27,6 +27,18 @@ def diff_models(old: Any, new_data: dict[str, Any], fields: list[str]) -> list[d
     return changes
 
 
+def creation_changes(obj: Any, fields: list[str]) -> list[dict[str, Any]]:
+    """Diffs for a newly created row: every populated field (None -> value)."""
+    changes: list[dict[str, Any]] = []
+    for field in fields:
+        value = getattr(obj, field, None)
+        # Skip unset/blank optional fields and default-false booleans to avoid noise
+        if value is None or value == "" or value is False:
+            continue
+        changes.append({"field": field, "old": None, "new": _normalize(value)})
+    return changes
+
+
 def record_history(
     session: Session,
     *,

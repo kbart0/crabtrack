@@ -12,7 +12,7 @@ from pydantic import BaseModel, ValidationError
 from sqlmodel import Session
 
 from ..schemas import ImportResult, ImportRowError
-from .history import record_history
+from .history import creation_changes, record_history
 
 MAX_CSV_BYTES = 5 * 1024 * 1024
 
@@ -157,7 +157,7 @@ def import_csv_rows(
     create_schema: type[BaseModel],
     entity_type: str,
     allowed_fields: set[str],
-    key_fields: list[str],
+    fields: list[str],
     normalize: Any,
 ) -> ImportResult:
     rows = read_csv_rows(file, allowed_fields)
@@ -178,14 +178,7 @@ def import_csv_rows(
                 entity_type=entity_type,
                 entity_id=obj.id,
                 action="created",
-                changes=[
-                    {
-                        "field": k,
-                        "old": None,
-                        "new": getattr(obj, k).isoformat() if hasattr(getattr(obj, k), "isoformat") else getattr(obj, k),
-                    }
-                    for k in key_fields
-                ],
+                changes=creation_changes(obj, fields),
             )
             session.commit()
             imported += 1

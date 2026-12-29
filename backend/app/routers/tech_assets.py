@@ -15,7 +15,7 @@ from ..services.common import (
     delete_attachments_for_owner, validate_ip, validate_fqdn, validate_mac,
 )
 from ..services.csv_import import import_csv_rows
-from ..services.history import diff_models, record_history
+from ..services.history import creation_changes, diff_models, record_history
 from ..services.storage import delete_file
 
 router = APIRouter(prefix="/api/tech-assets", tags=["tech-assets"])
@@ -88,9 +88,7 @@ def create_tech_asset(payload: TechAssetCreate, session: Session = Depends(get_s
     session.add(obj)
     session.commit()
     session.refresh(obj)
-    record_history(session, entity_type="tech_asset", entity_id=obj.id, action="created", changes=[
-        {"field": k, "old": None, "new": getattr(obj, k)} for k in ["hostname","category","location"]
-    ])
+    record_history(session, entity_type="tech_asset", entity_id=obj.id, action="created", changes=creation_changes(obj, FIELDS))
     session.commit()
     session.refresh(obj)
     return _serialize(obj, session)
@@ -126,7 +124,7 @@ def import_tech_assets(file: UploadFile = File(...), session: Session = Depends(
         create_schema=TechAssetCreate,
         entity_type="tech_asset",
         allowed_fields=set(FIELDS),
-        key_fields=["hostname", "category", "location"],
+        fields=FIELDS,
         normalize=_normalize_payload,
     )
 

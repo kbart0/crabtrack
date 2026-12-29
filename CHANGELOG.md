@@ -1,10 +1,13 @@
 # Changelog
 
+## 1.4.2
+- Fixed History so `created` entries (from the detail form and CSV import) record diffs for **every populated field**, not just the required/key fields; updates already diff all fields
+
 ## 1.4.1
 - Moved bulk **Archive / Unarchive / Delete / Clear** buttons into the toolbar row next to the item count (removed the separate bulk-action bar), so selecting a checkbox no longer shifts the table down
 - Only show input placeholder help text (e.g. `e.g. 192.168.1.10`, `https://...`) on Home and Tech detail forms when in edit/create mode, not view mode
 - Added a crab favicon (`frontend/public/favicon.svg`) matching the sidebar brand icon
-- Table styling tweaks: Location shown as bold rounded pills; Status and Frequency shown as bold gray rectangle pills; Autopay as a bold green rectangle pill; Name (and Tech Hostname) bolded across tables
+- Table styling tweaks: Location shown as rounded gray pills matching Category typography (`600` weight, `2px 9px` padding); Status and Frequency as gray rectangle pills and Autopay as a green rectangle pill with the same typography; Name (and Tech Hostname) bolded across tables; pill text bolded in Dashboard Recently Updated
 
 ## 1.4.0
 - Mobile optimization: Home Assets, Tech Assets, Bills, and Dashboard Recently Updated tables now render as stacked cards on narrow screens (no horizontal scrolling), keeping sort controls, select-all/check-boxes, and row-click detail views

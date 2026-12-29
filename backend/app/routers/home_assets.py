@@ -13,7 +13,7 @@ from ..models import HomeAsset
 from ..schemas import HomeAssetCreate, HomeAssetOut, HomeAssetUpdate, HistoryEntryOut, AttachmentOut, ImportResult
 from ..services.common import get_or_404, list_attachments, list_history, normalize_empty, delete_attachments_for_owner
 from ..services.csv_import import import_csv_rows
-from ..services.history import diff_models, record_history
+from ..services.history import creation_changes, diff_models, record_history
 from ..services.storage import delete_file
 
 router = APIRouter(prefix="/api/home-assets", tags=["home-assets"])
@@ -82,10 +82,7 @@ def create_home_asset(payload: HomeAssetCreate, session: Session = Depends(get_s
     session.add(obj)
     session.commit()
     session.refresh(obj)
-    record_history(session, entity_type="home_asset", entity_id=obj.id, action="created", changes=[
-        {"field": k, "old": None, "new": getattr(obj, k).isoformat() if hasattr(getattr(obj, k), "isoformat") else getattr(obj, k)}
-        for k in ["name", "category", "location"]
-    ])
+    record_history(session, entity_type="home_asset", entity_id=obj.id, action="created", changes=creation_changes(obj, FIELDS))
     session.commit()
     session.refresh(obj)
     return _serialize(obj, session)
@@ -123,7 +120,7 @@ def import_home_assets(file: UploadFile = File(...), session: Session = Depends(
         create_schema=HomeAssetCreate,
         entity_type="home_asset",
         allowed_fields=set(FIELDS),
-        key_fields=["name", "category", "location"],
+        fields=FIELDS,
         normalize=_normalize_payload,
     )
 
