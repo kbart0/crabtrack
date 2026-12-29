@@ -250,19 +250,16 @@ export default function BillsPage({ meta, onMetaRefresh, openItemId, openNonce, 
         title={modalTitle}
         subtitle="Bills"
         onBack={() => { if (!saving) setDetailOpen(false) }}
-        headerActions={mode !== 'create' ? (
+        headerActions={mode === 'view' ? (
           <>
-            {mode === 'view' && <button className="btn btn-primary btn-small" onClick={() => setMode('edit')}>Edit</button>}
+            <button className="btn btn-primary btn-small" onClick={() => setMode('edit')}>Edit</button>
             <button className="btn btn-secondary btn-small" onClick={() => archiveToggle()} disabled={saving}>{current.archived ? 'Unarchive' : 'Archive'}</button>
             <button className="btn btn-danger btn-small" onClick={remove} disabled={saving}>Delete</button>
           </>
-        ) : null}
-        footer={mode === 'view' ? (
-          <button className="btn btn-secondary" onClick={() => { if (!saving) setDetailOpen(false) }}>Back</button>
         ) : (
           <>
-            <button className="btn btn-secondary" onClick={() => { if (mode === 'create') setDetailOpen(false); else { setMode('view'); if (current.id) refreshCurrent(current.id) } }} disabled={saving}>Cancel</button>
-            <button className="btn btn-primary" onClick={save} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
+            <button className="btn btn-secondary btn-small" onClick={() => { if (mode === 'create') setDetailOpen(false); else { setMode('view'); if (current.id) refreshCurrent(current.id) } }} disabled={saving}>Cancel</button>
+            <button className="btn btn-primary btn-small" onClick={save} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
           </>
         )}
       >

@@ -691,6 +691,7 @@ tbody tr:hover { background: #fafcff; }
   justify-content: flex-end;
   gap: 8px;
 }
+.detail-footer:empty { display: none; }
 
 /* Styled file picker (replaces default "Choose File" button) */
 .file-picker { display: inline-flex; align-items: center; }

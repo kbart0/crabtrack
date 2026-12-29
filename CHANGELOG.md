@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.3
+- Made detail view/edit buttons consistent: removed the bottom **Back** button in view mode; in edit/create mode **Archive** and **Delete** are hidden and **Cancel**/**Save** move to the top-right action area; no bottom footer actions while locked/viewing
+- Standardized detail action button sizing (including the top-left **Back**) and aligned related small-action buttons (file picker, creatable-select, CSV import modal)
+
 ## 1.4.2
 - Fixed History so `created` entries (from the detail form and CSV import) record diffs for **every populated field**, not just the required/key fields; updates already diff all fields
 

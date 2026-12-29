@@ -1,7 +1,7 @@
 services:
-  crabtrack:
+  app:
     build: .
-    container_name: crabtrack
+    container_name: home-asset-tracker
     ports:
       - "10000:8000"
     environment:

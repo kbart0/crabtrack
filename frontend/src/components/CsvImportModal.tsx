@@ -58,11 +58,11 @@ export default function CsvImportModal({ open, label, entity, required, onClose,
       onClose={() => { if (!importing) onClose() }}
       footer={
         result ? (
-          <button className="btn btn-secondary" onClick={onClose}>Close</button>
+          <button className="btn btn-secondary btn-small" onClick={onClose}>Close</button>
         ) : (
           <>
-            <button className="btn btn-secondary" onClick={onClose} disabled={importing}>Cancel</button>
-            <button className="btn btn-primary" onClick={doImport} disabled={importing || !file}>
+            <button className="btn btn-secondary btn-small" onClick={onClose} disabled={importing}>Cancel</button>
+            <button className="btn btn-primary btn-small" onClick={doImport} disabled={importing || !file}>
               {importing ? 'Importing...' : 'Import CSV'}
             </button>
           </>

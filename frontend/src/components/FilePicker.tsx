@@ -29,7 +29,7 @@ export default function FilePicker({ inputRef, accept, disabled, label = 'Choose
       />
       <button
         type="button"
-        className="btn btn-secondary"
+        className="btn btn-secondary btn-small"
         disabled={disabled}
         onClick={() => localRef.current?.click()}
       >

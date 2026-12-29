@@ -2,7 +2,7 @@
 
 A lightweight, self-hosted web app for tracking **Home Assets**, **Tech Assets**, and **Monthly Bills**.
 
-> **Current version: 1.4.2.** Version 1.0.0 was the completed baseline; further changes are tracked as new versions in [CHANGELOG.md](CHANGELOG.md).
+> **Current version: 1.4.3.** Version 1.0.0 was the completed baseline; further changes are tracked as new versions in [CHANGELOG.md](CHANGELOG.md).
 
 - **Frontend:** React + Vite (SPA)
 - **Backend:** FastAPI (Python)
@@ -37,8 +37,8 @@ A lightweight, self-hosted web app for tracking **Home Assets**, **Tech Assets**
 - Color accents: Home orange, Tech blue, Bills green (Add buttons, dashboard counts/totals, Recently Updated type pills); category values render as color-coded pills
 - Index pages show list/table with search/filter text, sortable column headers, and `Active | Archived | All` filter
 - Row click opens an inline detail/edit page (same as Dashboard Recently Updated rows); select rows via checkboxes for bulk **Archive/Unarchive/Delete** (per-row Archive removed)
-- Detail view mode: top buttons `← Back`, `Edit`, `Archive/Unarchive`, `Delete`; bottom `Back`
-- Detail edit/create mode: bottom `Cancel` / `Save`
+- Detail view mode: top buttons `← Back`, `Edit`, `Archive/Unarchive`, `Delete`
+- Detail edit/create mode: top-right `Cancel` / `Save` (Archive/Delete hidden; no bottom action bar)
 - Collapsible **History** section in the detail page shows field-level diffs (`old -> new`) with local browser timestamps
 - URL fields open in a new tab; IP/DNS/hostname/MAC/serial values and inputs use a code font
 - **Data** menu (Import CSV / Export CSV) on each module page: CSV import adds valid rows and reports skipped rows with reasons; exported CSV provides a ready-made template

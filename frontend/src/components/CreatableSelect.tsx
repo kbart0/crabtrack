@@ -54,11 +54,11 @@ export default function CreatableSelect({ label, value, options, onChange, disab
                 }
               }}
             />
-            <button type="button" className="btn btn-secondary" onClick={() => {
+            <button type="button" className="btn btn-secondary btn-small" onClick={() => {
               const v = custom.trim()
               if (v) { onChange(v); setCustom(''); setAdding(false) }
             }}>Use</button>
-            <button type="button" className="btn btn-secondary" onClick={() => { setAdding(false); setCustom('') }}>Cancel</button>
+            <button type="button" className="btn btn-secondary btn-small" onClick={() => { setAdding(false); setCustom('') }}>Cancel</button>
           </div>
         )}
       </div>
