@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1
+- Cleaned up the **Settings** page layout: options are no longer all listed expanded on the page
+- Each Category and Location card now has a **pick list (dropdown)** containing the exact same options (and alphabetical order) as the dropdowns on Home Assets, Tech Assets, and Bills; choosing one shows a single compact editor with live pill preview, name (with **Rename** / **Cancel** and **Remove**), and pill color controls, plus a compact **Add new** row below
+- **Other Pill Colors** now uses a **pill-type dropdown** (marking customized types with `(custom)` and showing a customized count) with one live preview and color editor instead of listing all pill types at once
+- Moved **Reset All Colors** to the page header (it resets custom colors on all categories, locations, and other pills), replaced the large help box with a concise subtitle, and added colored accent dots per section; renaming or deleting now keeps or advances the dropdown selection sensibly, and newly added options are auto-selected
+
 ## 1.5.0
 - Added a **Settings** page (sidebar gear entry, also in the mobile menu) to customize **Categories**, **Location names**, and **pill colors**
 - Categories (Home Assets, Tech Assets, Bills) and Locations (Home, Tech) can be **added**, **renamed**, and **removed** in Settings:

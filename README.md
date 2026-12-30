@@ -2,7 +2,7 @@
 
 A lightweight, self-hosted web app for tracking **Home Assets**, **Tech Assets**, and **Monthly Bills**.
 
-> **Current version: 1.5.0.** Version 1.0.0 was the completed baseline; further changes are tracked as new versions in [CHANGELOG.md](CHANGELOG.md).
+> **Current version: 1.5.1.** Version 1.0.0 was the completed baseline; further changes are tracked as new versions in [CHANGELOG.md](CHANGELOG.md).
 
 - **Frontend:** React + Vite (SPA)
 - **Backend:** FastAPI (Python)
@@ -33,10 +33,11 @@ A lightweight, self-hosted web app for tracking **Home Assets**, **Tech Assets**
 - Archive / Unarchive, Delete (permanent), CSV export
 
 ### Settings
-- Open **Settings** from the left sidebar (gear icon) to customize **Categories** (Home, Tech, Bills) and **Location names** (Home, Tech):
-  - Add, rename, or remove options; renaming also updates existing items using that value (logged in item History), while removing only removes the dropdown option and leaves existing records untouched
-  - Custom values added via item forms or CSV import appear automatically in Settings
-- **Pill colors**: pick per-category and per-location pill colors (swatches or custom color picker, with **Default** reset), or customize Status, Autopay, Frequency, and Dashboard Type pills under **Other Pill Colors** (or reset all colors at once)
+- Open **Settings** from the left sidebar (gear icon) to customize **Categories** (Home, Tech, Bills), **Location names** (Home, Tech), and **pill colors**
+- Each category/location card uses a **pick list (dropdown)** with the same options as the item forms: pick one to see its live preview and edit its name or pill color (swatches, custom color picker, **Default** reset), or use the compact row below to **Add** a new one
+  - **Rename** also updates existing items using that value (logged in item History); **Remove** only removes the dropdown option and leaves existing records untouched
+  - Custom values added via item forms or CSV import appear automatically in the pick lists
+- **Other Pill Colors** uses a dropdown to pick Status, Autopay, Frequency, or Dashboard Type pills and customize their color (with a live preview), and **Reset All Colors** in the page header restores all default pill colors at once
 
 ### UI behavior
 - Left sidebar navigation for **Crab Track**: **Dashboard**, **Assets** (**Home** / **Tech**), **Bills**, and **Settings**, with icons and the current version at the bottom

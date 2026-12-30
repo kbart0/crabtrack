@@ -18,10 +18,12 @@ type ListSectionConfig = {
   scope: ScopeKey
   kind: 'category' | 'location'
   title: string
-  subtitle: string
+  kindLabel: string
+  pickLabel: string
   addLabel: string
   placeholder: string
   accentClass: string
+  dotClass: string
 }
 
 const LIST_SECTIONS: ListSectionConfig[] = [
@@ -29,46 +31,56 @@ const LIST_SECTIONS: ListSectionConfig[] = [
     scope: 'home_assets',
     kind: 'category',
     title: 'Home Asset Categories',
-    subtitle: 'Category options and category pill colors for Home Assets.',
-    addLabel: '+ Add Category',
-    placeholder: 'New category name...',
+    kindLabel: 'category',
+    pickLabel: 'Choose a Home Assets category',
+    addLabel: '+ Add',
+    placeholder: 'Add new category...',
     accentClass: 'btn-home',
+    dotClass: 'dot-home',
   },
   {
     scope: 'home_assets',
     kind: 'location',
     title: 'Home Locations',
-    subtitle: 'Location names for Home Assets. Location pills stay gray unless given a color.',
-    addLabel: '+ Add Location',
-    placeholder: 'New location name...',
+    kindLabel: 'location',
+    pickLabel: 'Choose a Home Assets location',
+    addLabel: '+ Add',
+    placeholder: 'Add new location...',
     accentClass: 'btn-home',
+    dotClass: 'dot-home',
   },
   {
     scope: 'tech_assets',
     kind: 'category',
     title: 'Tech Asset Categories',
-    subtitle: 'Category options and category pill colors for Tech Assets.',
-    addLabel: '+ Add Category',
-    placeholder: 'New category name...',
+    kindLabel: 'category',
+    pickLabel: 'Choose a Tech Assets category',
+    addLabel: '+ Add',
+    placeholder: 'Add new category...',
     accentClass: 'btn-tech',
+    dotClass: 'dot-tech',
   },
   {
     scope: 'tech_assets',
     kind: 'location',
     title: 'Tech Locations',
-    subtitle: 'Location names for Tech Assets. Location pills stay gray unless given a color.',
-    addLabel: '+ Add Location',
-    placeholder: 'New location name...',
+    kindLabel: 'location',
+    pickLabel: 'Choose a Tech Assets location',
+    addLabel: '+ Add',
+    placeholder: 'Add new location...',
     accentClass: 'btn-tech',
+    dotClass: 'dot-tech',
   },
   {
     scope: 'bills',
     kind: 'category',
     title: 'Bill Categories',
-    subtitle: 'Category options and category pill colors for Bills.',
-    addLabel: '+ Add Category',
-    placeholder: 'New category name...',
+    kindLabel: 'category',
+    pickLabel: 'Choose a Bill category',
+    addLabel: '+ Add',
+    placeholder: 'Add new category...',
     accentClass: 'btn-bills',
+    dotClass: 'dot-bills',
   },
 ]
 
@@ -82,6 +94,12 @@ const GENERAL_PILL_ITEMS: { key: string; label: string; sample: string; classNam
   { key: 'type_tech', label: 'Type — Tech Asset (Dashboard)', sample: 'Tech Asset', className: 'pill pill-tech', defaultHex: '#2563eb' },
   { key: 'type_bills', label: 'Type — Bill (Dashboard)', sample: 'Bill', className: 'pill pill-bills', defaultHex: '#16a34a' },
 ]
+
+function compareNames(a: string, b: string): number {
+  const al = a.toLowerCase()
+  const bl = b.toLowerCase()
+  return al < bl ? -1 : al > bl ? 1 : 0
+}
 
 function ColorControls({
   value,
@@ -166,7 +184,7 @@ function ColorControls({
   )
 }
 
-function OptionRow({
+function OptionEditor({
   opt,
   busy,
   onSaveColor,
@@ -182,7 +200,7 @@ function OptionRow({
   const [draft, setDraft] = useState(opt.name)
   const [colorPreview, setColorPreview] = useState<string | null>(opt.color ?? null)
 
-  useEffect(() => { setDraft(opt.name) }, [opt.name])
+  useEffect(() => { setDraft(opt.name) }, [opt.id, opt.name])
   useEffect(() => { setColorPreview(opt.color ?? null) }, [opt.color])
 
   const trimmed = draft.trim()
@@ -191,13 +209,24 @@ function OptionRow({
   const defaultHex = opt.kind === 'category' ? defaultCategoryHex(previewName) : '#64748b'
 
   return (
-    <div className="settings-option-row">
-      <div className="settings-option-main">
+    <div className="settings-editor">
+      <div className="settings-preview-row">
+        <span className="settings-preview-label">Preview</span>
+        {opt.kind === 'category' ? (
+          <CategoryPill category={previewName} scope={opt.scope} colorOverride={colorPreview} />
+        ) : (
+          <LocationPill location={previewName} scope={opt.scope} colorOverride={colorPreview} />
+        )}
+        {colorPreview !== null && <span className="settings-custom-badge">Custom color</span>}
+      </div>
+
+      <div className="settings-name-row">
         <input
           type="text"
           value={draft}
           maxLength={120}
           aria-label="Option name"
+          title="Edit name and click Rename (or press Enter)"
           disabled={busy}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
@@ -209,26 +238,27 @@ function OptionRow({
             }
           }}
         />
+        <button
+          type="button"
+          className="btn btn-primary btn-small"
+          disabled={busy || !dirty || !trimmed}
+          onClick={() => onRename(opt, trimmed)}
+          title="Rename option and update existing items"
+        >
+          {busy && dirty ? 'Saving...' : 'Rename'}
+        </button>
         {dirty && (
-          <>
-            <button type="button" className="btn btn-primary btn-small" disabled={busy || !trimmed} onClick={() => onRename(opt, trimmed)}>
-              Rename
-            </button>
-            <button type="button" className="btn btn-secondary btn-small" disabled={busy} onClick={() => setDraft(opt.name)}>
-              Cancel
-            </button>
-          </>
+          <button type="button" className="btn btn-secondary btn-small" disabled={busy} onClick={() => setDraft(opt.name)}>
+            Cancel
+          </button>
         )}
         <button type="button" className="btn btn-danger btn-small" disabled={busy} onClick={() => onDelete(opt)}>
           Remove
         </button>
       </div>
-      <div className="settings-color-line">
-        {opt.kind === 'category' ? (
-          <CategoryPill category={previewName} scope={opt.scope} colorOverride={colorPreview} />
-        ) : (
-          <LocationPill location={previewName} scope={opt.scope} colorOverride={colorPreview} />
-        )}
+
+      <div className="settings-color-block">
+        <span className="field-label">Pill color</span>
         <ColorControls
           value={opt.color ?? null}
           defaultHex={defaultHex}
@@ -258,46 +288,84 @@ function OptionSection({
   onSaveColor: (opt: PillOption, color: string | null) => Promise<void>
   onRename: (opt: PillOption, newName: string) => void
   onDelete: (opt: PillOption) => void
-  onAdd: (scope: ScopeKey, kind: 'category' | 'location', name: string) => Promise<boolean>
+  onAdd: (scope: ScopeKey, kind: 'category' | 'location', name: string) => Promise<PillOption | null>
 }) {
+  const [selectedId, setSelectedId] = useState<number | null>(options[0]?.id ?? null)
   const [newName, setNewName] = useState('')
+
+  useEffect(() => {
+    if (options.length === 0) {
+      if (selectedId !== null) setSelectedId(null)
+      return
+    }
+    if (selectedId === null || !options.some((o) => o.id === selectedId)) {
+      setSelectedId(options[0].id)
+    }
+  }, [options, selectedId])
+
+  const selectedOpt = options.find((o) => o.id === selectedId) ?? null
+  const selectId = `pick-${config.scope}-${config.kind}`
 
   const submitAdd = async () => {
     const name = newName.trim()
     if (!name || adding) return
-    const ok = await onAdd(config.scope, config.kind, name)
-    if (ok) setNewName('')
+    const created = await onAdd(config.scope, config.kind, name)
+    if (created) {
+      setNewName('')
+      setSelectedId(created.id)
+    }
   }
 
   return (
     <section className="panel settings-panel">
       <div className="settings-panel-head">
-        <div>
-          <h3>{config.title}</h3>
-          <p className="settings-panel-sub">{config.subtitle}</p>
-        </div>
-        <span className="muted settings-count">{options.length}</span>
+        <h3>
+          <span className={`settings-dot ${config.dotClass}`} />
+          {config.title}
+        </h3>
+        <span className="settings-count" title={`${options.length} options`}>{options.length}</span>
       </div>
-      <div className="settings-option-list">
-        {options.map((opt) => (
-          <OptionRow
-            key={opt.id}
-            opt={opt}
-            busy={busyId === opt.id}
-            onSaveColor={onSaveColor}
-            onRename={onRename}
-            onDelete={onDelete}
-          />
-        ))}
-        {options.length === 0 && <div className="muted settings-empty">No options yet. Add one below.</div>}
+
+      <div className="settings-pick-block">
+        <label className="field-label" htmlFor={selectId}>{config.pickLabel}</label>
+        {options.length > 0 ? (
+          <select
+            id={selectId}
+            className="select settings-pick"
+            value={selectedId ?? ''}
+            onChange={(e) => setSelectedId(Number(e.target.value))}
+          >
+            {options.map((opt) => (
+              <option key={opt.id} value={opt.id}>{opt.name}</option>
+            ))}
+          </select>
+        ) : (
+          <select id={selectId} className="select settings-pick" value="" disabled>
+            <option value="">No options in this list</option>
+          </select>
+        )}
       </div>
+
+      {selectedOpt ? (
+        <OptionEditor
+          key={selectedOpt.id}
+          opt={selectedOpt}
+          busy={busyId === selectedOpt.id}
+          onSaveColor={onSaveColor}
+          onRename={onRename}
+          onDelete={onDelete}
+        />
+      ) : (
+        <div className="settings-empty">This list is empty. Add a new {config.kindLabel} below.</div>
+      )}
+
       <div className="settings-add-row">
         <input
           type="text"
           value={newName}
           maxLength={120}
           placeholder={config.placeholder}
-          aria-label={`Add to ${config.title}`}
+          aria-label={`Add ${config.kindLabel} to ${config.title}`}
           disabled={adding}
           onChange={(e) => setNewName(e.target.value)}
           onKeyDown={(e) => {
@@ -315,7 +383,7 @@ function OptionSection({
   )
 }
 
-function GeneralColorRow({
+function GeneralPillEditor({
   item,
   value,
   onSave,
@@ -328,18 +396,73 @@ function GeneralColorRow({
   useEffect(() => { setPreview(value) }, [value])
 
   return (
-    <div className="general-color-row">
-      <div className="general-color-label">
-        <span>{item.label}</span>
+    <div className="settings-editor">
+      <div className="settings-preview-row">
+        <span className="settings-preview-label">Preview</span>
         <span className={item.className} style={pillStyleFromHex(preview)}>{item.sample}</span>
+        {preview !== null && <span className="settings-custom-badge">Custom color</span>}
       </div>
-      <ColorControls
-        value={value}
-        defaultHex={item.defaultHex}
-        onPreview={setPreview}
-        onSave={(color) => onSave(item.key, color)}
-      />
+      <div className="settings-color-block">
+        <span className="field-label">Pill color</span>
+        <ColorControls
+          value={value}
+          defaultHex={item.defaultHex}
+          onPreview={setPreview}
+          onSave={(color) => onSave(item.key, color)}
+        />
+      </div>
     </div>
+  )
+}
+
+function GeneralColorsSection({
+  pillColors,
+  onSave,
+}: {
+  pillColors: Record<string, string | null>
+  onSave: (key: string, color: string | null) => void
+}) {
+  const [selectedKey, setSelectedKey] = useState<string>(GENERAL_PILL_ITEMS[0].key)
+  const selectedItem = GENERAL_PILL_ITEMS.find((i) => i.key === selectedKey) || GENERAL_PILL_ITEMS[0]
+  const customCount = GENERAL_PILL_ITEMS.filter((i) => !!pillColors[i.key]).length
+
+  return (
+    <section className="panel settings-panel">
+      <div className="settings-panel-head">
+        <h3>
+          <span className="settings-dot dot-other" />
+          Other Pill Colors
+        </h3>
+        <span className="settings-count" title="Number of pill types with a custom color">{customCount} custom</span>
+      </div>
+
+      <div className="settings-pick-block">
+        <label className="field-label" htmlFor="pick-general-pill">Choose a pill type</label>
+        <select
+          id="pick-general-pill"
+          className="select settings-pick"
+          value={selectedItem.key}
+          onChange={(e) => setSelectedKey(e.target.value)}
+        >
+          {GENERAL_PILL_ITEMS.map((item) => (
+            <option key={item.key} value={item.key}>
+              {item.label}{pillColors[item.key] ? ' (custom)' : ''}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <GeneralPillEditor
+        key={selectedItem.key}
+        item={selectedItem}
+        value={pillColors[selectedItem.key] ?? null}
+        onSave={onSave}
+      />
+
+      <div className="settings-footnote">
+        Covers Status, Autopay, Frequency, and Dashboard type pills. Click <strong>Default</strong> to restore original styling.
+      </div>
+    </section>
   )
 }
 
@@ -403,7 +526,9 @@ export default function SettingsPage({ onMetaRefresh }: Props) {
       const res = await api.put<OptionUpdateResponse>(`/api/settings/options/${opt.id}`, { name: newName })
       setData((prev) => {
         if (!prev) return prev
-        const options = prev.options.map((o) => (o.id === opt.id ? res.option : o)).sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
+        const options = prev.options
+          .map((o) => (o.id === opt.id ? res.option : o))
+          .sort((a, b) => compareNames(a.name, b.name))
         return { ...prev, options }
       })
       await onMetaRefresh()
@@ -435,7 +560,7 @@ export default function SettingsPage({ onMetaRefresh }: Props) {
     }
   }
 
-  const addOption = async (scope: ScopeKey, kind: 'category' | 'location', name: string): Promise<boolean> => {
+  const addOption = async (scope: ScopeKey, kind: 'category' | 'location', name: string): Promise<PillOption | null> => {
     const key = `${scope}:${kind}`
     setAddingKey(key)
     setError('')
@@ -443,15 +568,15 @@ export default function SettingsPage({ onMetaRefresh }: Props) {
       const created = await api.post<PillOption>('/api/settings/options', { scope, kind, name })
       setData((prev) => {
         if (!prev) return prev
-        const options = [...prev.options, created].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
+        const options = [...prev.options, created].sort((a, b) => compareNames(a.name, b.name))
         return { ...prev, options }
       })
       await onMetaRefresh()
-      setSuccess(`Added "${created.name}".`)
-      return true
+      setSuccess(`Added "${created.name}" to ${kind === 'category' ? 'categories' : 'locations'}.`)
+      return created
     } catch (e: any) {
       setError(e.message || 'Failed to add option')
-      return false
+      return null
     } finally {
       setAddingKey('')
     }
@@ -473,7 +598,7 @@ export default function SettingsPage({ onMetaRefresh }: Props) {
   }
 
   const resetAllColors = async () => {
-    if (!window.confirm('Reset all pill colors to their defaults? Names and items will not be changed.')) return
+    if (!window.confirm('Reset all custom pill colors (categories, locations, and other pills) to their defaults? Names and items will not be changed.')) return
     setResetting(true)
     setError('')
     try {
@@ -489,29 +614,35 @@ export default function SettingsPage({ onMetaRefresh }: Props) {
   }
 
   const optionsFor = (scope: ScopeKey, kind: 'category' | 'location') =>
-    (data?.options || []).filter((o) => o.scope === scope && o.kind === kind)
+    (data?.options || [])
+      .filter((o) => o.scope === scope && o.kind === kind)
+      .sort((a, b) => compareNames(a.name, b.name))
 
   return (
     <div>
       <div className="page-header">
         <div>
           <h2>Settings</h2>
-          <p>Customize categories, location names, and pill colors.</p>
+          <p>
+            Pick a category, location, or pill type from a list to rename, remove, or recolor it.
+            Renaming updates existing items; removing only removes from dropdowns.
+          </p>
+        </div>
+        <div className="page-actions">
+          <button
+            type="button"
+            className="btn btn-secondary btn-small"
+            disabled={resetting || loading}
+            onClick={() => void resetAllColors()}
+            title="Reset all custom pill colors back to their defaults"
+          >
+            {resetting ? 'Resetting...' : 'Reset All Colors'}
+          </button>
         </div>
       </div>
 
       {error && <div className="error-banner">{error}</div>}
       {success && <div className="success-banner">{success}</div>}
-
-      <div className="panel settings-info">
-        <div className="settings-info-title">How these settings work</div>
-        <ul>
-          <li>Color changes (preset swatches, custom color picker, or <strong>Default</strong>) save immediately and apply across all tables and the Dashboard.</li>
-          <li><strong>Rename</strong> updates the option name and also updates existing items in that section that use it (recorded in each item's History). You can also press Enter after editing a name.</li>
-          <li><strong>Remove</strong> removes the name from dropdown choices only — existing items keep their current value. Custom values entered via forms or CSV import are added here automatically.</li>
-          <li>Click <strong>Default</strong> on a row to return that pill to its built-in color (colored by category for Category pills, gray for Location/Status/Frequency).</li>
-        </ul>
-      </div>
 
       {loading ? (
         <div className="panel settings-panel"><span className="muted">Loading settings...</span></div>
@@ -530,27 +661,10 @@ export default function SettingsPage({ onMetaRefresh }: Props) {
               onAdd={addOption}
             />
           ))}
-          <section className="panel settings-panel settings-panel-wide">
-            <div className="settings-panel-head">
-              <div>
-                <h3>Other Pill Colors</h3>
-                <p className="settings-panel-sub">Status, Autopay, Frequency, and Dashboard type pills. Click Default on any row to restore its original style.</p>
-              </div>
-              <button type="button" className="btn btn-secondary btn-small" disabled={resetting} onClick={() => void resetAllColors()}>
-                {resetting ? 'Resetting...' : 'Reset All Pill Colors'}
-              </button>
-            </div>
-            <div className="general-color-grid">
-              {GENERAL_PILL_ITEMS.map((item) => (
-                <GeneralColorRow
-                  key={item.key}
-                  item={item}
-                  value={data?.pill_colors?.[item.key] ?? null}
-                  onSave={saveGeneralColor}
-                />
-              ))}
-            </div>
-          </section>
+          <GeneralColorsSection
+            pillColors={data?.pill_colors || {}}
+            onSave={saveGeneralColor}
+          />
         </div>
       )}
     </div>
