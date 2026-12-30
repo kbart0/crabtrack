@@ -2,7 +2,7 @@
 
 A lightweight, self-hosted web app for tracking **Home Assets**, **Tech Assets**, and **Monthly Bills**.
 
-> **Current version: 1.4.3.** Version 1.0.0 was the completed baseline; further changes are tracked as new versions in [CHANGELOG.md](CHANGELOG.md).
+> **Current version: 1.5.0.** Version 1.0.0 was the completed baseline; further changes are tracked as new versions in [CHANGELOG.md](CHANGELOG.md).
 
 - **Frontend:** React + Vite (SPA)
 - **Backend:** FastAPI (Python)
@@ -32,9 +32,15 @@ A lightweight, self-hosted web app for tracking **Home Assets**, **Tech Assets**
 - List columns: **Name, Category, Amount, Frequency, Autopay** (default sort: Name)
 - Archive / Unarchive, Delete (permanent), CSV export
 
+### Settings
+- Open **Settings** from the left sidebar (gear icon) to customize **Categories** (Home, Tech, Bills) and **Location names** (Home, Tech):
+  - Add, rename, or remove options; renaming also updates existing items using that value (logged in item History), while removing only removes the dropdown option and leaves existing records untouched
+  - Custom values added via item forms or CSV import appear automatically in Settings
+- **Pill colors**: pick per-category and per-location pill colors (swatches or custom color picker, with **Default** reset), or customize Status, Autopay, Frequency, and Dashboard Type pills under **Other Pill Colors** (or reset all colors at once)
+
 ### UI behavior
-- Left sidebar navigation for **Crab Track**: **Dashboard**, **Assets** (**Home** / **Tech**), and **Bills**, with icons and the current version at the bottom
-- Color accents: Home orange, Tech blue, Bills green (Add buttons, dashboard counts/totals, Recently Updated type pills); category values render as color-coded pills
+- Left sidebar navigation for **Crab Track**: **Dashboard**, **Assets** (**Home** / **Tech**), **Bills**, and **Settings**, with icons and the current version at the bottom
+- Color accents: Home orange, Tech blue, Bills green (Add buttons, dashboard counts/totals, Recently Updated type pills); category values render as color-coded pills (customizable in **Settings**)
 - Index pages show list/table with search/filter text, sortable column headers, and `Active | Archived | All` filter
 - Row click opens an inline detail/edit page (same as Dashboard Recently Updated rows); select rows via checkboxes for bulk **Archive/Unarchive/Delete** (per-row Archive removed)
 - Detail view mode: top buttons `← Back`, `Edit`, `Archive/Unarchive`, `Delete`

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.0
+- Added a **Settings** page (sidebar gear entry, also in the mobile menu) to customize **Categories**, **Location names**, and **pill colors**
+- Categories (Home Assets, Tech Assets, Bills) and Locations (Home, Tech) can be **added**, **renamed**, and **removed** in Settings:
+  - **Rename** also updates existing items in that section using the old value and logs the field diff in each item's History
+  - **Remove** takes the option out of dropdown choices without modifying existing items (items keep their current value, and `CreatableSelect` still displays it)
+  - Custom values entered via `+ Custom value...` or CSV import (and any custom values already in the database on upgrade) are seeded into and automatically registered in the Settings lists
+- Category and Location rows each have a live pill preview and per-pill color customization (preset swatches, custom hex color picker, and **Default** reset); defaults preserve the original colors (category hues / gray location pills)
+- New **Other Pill Colors** section customizes Status (Active/Archived), Autopay (Yes/No), Bills Frequency, and Dashboard Type pill colors, plus a **Reset All Pill Colors** action
+- Backend: new `pill_options` and `app_settings` SQLite tables (auto-created and seeded on startup), `/api/settings` CRUD endpoints (`GET/POST /api/settings/options`, `PUT/DELETE /api/settings/options/{id}`, `PUT /api/settings/pill-colors`, `POST /api/settings/reset-colors`), and `/api/meta/options` now returns configured category/location lists plus color maps
+
 ## 1.4.3
 - Made detail view/edit buttons consistent: removed the bottom **Back** button in view mode; in edit/create mode **Archive** and **Delete** are hidden and **Cancel**/**Save** move to the top-right action area; no bottom footer actions while locked/viewing
 - Standardized detail action button sizing (including the top-left **Back**) and aligned related small-action buttons (file picker, creatable-select, CSV import modal)

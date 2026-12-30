@@ -1,7 +1,7 @@
 from datetime import datetime, date
 from typing import Optional
 
-from sqlalchemy import Column, Text
+from sqlalchemy import Column, Text, UniqueConstraint
 from sqlmodel import Field, SQLModel
 
 
@@ -95,3 +95,21 @@ class ChangeHistory(SQLModel, table=True):
     action: str  # created | updated | archived | unarchived | deleted
     changed_at: datetime = Field(default_factory=utcnow, index=True)
     changes_json: str = Field(default="[]", sa_column=Column(Text))
+
+
+class PillOption(SQLModel, table=True):
+    __tablename__ = "pill_options"
+    __table_args__ = (UniqueConstraint("scope", "kind", "name", name="uq_pill_option_scope_kind_name"),)
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    scope: str = Field(index=True)  # home_assets | tech_assets | bills
+    kind: str = Field(index=True)  # category | location
+    name: str = Field(index=True)
+    color: Optional[str] = None  # hex #rrggbb or None for default color
+
+
+class AppSetting(SQLModel, table=True):
+    __tablename__ = "app_settings"
+
+    key: str = Field(primary_key=True)
+    value: str = Field(default="", sa_column=Column(Text))

@@ -91,8 +91,26 @@ export type ImportResult = {
   errors: ImportRowError[]
 }
 
+export type ScopeKey = 'home_assets' | 'tech_assets' | 'bills'
+
 export type MetaOptions = {
   home_assets: { category: string[]; location: string[] }
   tech_assets: { category: string[]; location: string[] }
   bills: { category: string[]; frequency: string[] }
+  category_colors?: Partial<Record<ScopeKey, Record<string, string>>>
+  location_colors?: Partial<Record<ScopeKey, Record<string, string>>>
+  pill_colors?: Record<string, string | null>
+}
+
+export type PillOption = {
+  id: number
+  scope: ScopeKey
+  kind: 'category' | 'location'
+  name: string
+  color?: string | null
+}
+
+export type SettingsData = {
+  options: PillOption[]
+  pill_colors: Record<string, string | null>
 }

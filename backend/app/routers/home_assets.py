@@ -14,6 +14,7 @@ from ..schemas import HomeAssetCreate, HomeAssetOut, HomeAssetUpdate, HistoryEnt
 from ..services.common import get_or_404, list_attachments, list_history, normalize_empty, delete_attachments_for_owner
 from ..services.csv_import import import_csv_rows
 from ..services.history import creation_changes, diff_models, record_history
+from ..services.options import register_options_for_record
 from ..services.storage import delete_file
 
 router = APIRouter(prefix="/api/home-assets", tags=["home-assets"])
@@ -80,6 +81,7 @@ def create_home_asset(payload: HomeAssetCreate, session: Session = Depends(get_s
     obj = HomeAsset(**data)
     obj.updated_at = datetime.utcnow()
     session.add(obj)
+    register_options_for_record(session, "home_assets", data)
     session.commit()
     session.refresh(obj)
     record_history(session, entity_type="home_asset", entity_id=obj.id, action="created", changes=creation_changes(obj, FIELDS))
@@ -143,6 +145,7 @@ def update_home_asset(asset_id: int, payload: HomeAssetUpdate, session: Session 
     session.add(obj)
     if changes:
         record_history(session, entity_type="home_asset", entity_id=obj.id, action="updated", changes=changes)
+    register_options_for_record(session, "home_assets", data)
     session.commit()
     session.refresh(obj)
     return _serialize(obj, session)

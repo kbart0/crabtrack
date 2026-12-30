@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
 from .db import init_db
-from .routers import home_assets, tech_assets, bills, attachments, meta
+from .routers import home_assets, tech_assets, bills, attachments, meta, settings
 from . import about
 
 app = FastAPI(title="Crab Track")
@@ -26,6 +26,7 @@ app.include_router(tech_assets.router)
 app.include_router(bills.router)
 app.include_router(attachments.router)
 app.include_router(meta.router)
+app.include_router(settings.router)
 app.include_router(about.router)
 
 

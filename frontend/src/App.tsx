@@ -1,15 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Dashboard from './pages/Dashboard'
 import HomeAssetsPage from './pages/HomeAssetsPage'
 import TechAssetsPage from './pages/TechAssetsPage'
 import BillsPage from './pages/BillsPage'
+import SettingsPage from './pages/SettingsPage'
 import Icon from './components/Icons'
 import AboutModal from './components/AboutModal'
 import { api } from './api/client'
+import { PillColorsContext } from './pillContext'
 import type { MetaOptions } from './types'
 import pkg from '../package.json'
 
-type Tab = 'dashboard' | 'home' | 'tech' | 'bills'
+type Tab = 'dashboard' | 'home' | 'tech' | 'bills' | 'settings'
 
 const emptyMeta: MetaOptions = {
   home_assets: { category: ['Appliance', 'Electronic', 'Furniture', 'Other', 'Tool'], location: ['Basement', 'Bedroom', 'Full Bathroom', 'Garage', 'Half Bathroom', 'Hall Closet', 'Kitchen', 'Living Room', 'Office'] },
@@ -47,7 +49,14 @@ export default function App() {
 
   const clearOpenRequest = () => setOpenRequest(null)
 
+  const pillColorConfig = useMemo(() => ({
+    categoryColors: meta.category_colors || {},
+    locationColors: meta.location_colors || {},
+    pillColors: meta.pill_colors || {},
+  }), [meta])
+
   return (
+    <PillColorsContext.Provider value={pillColorConfig}>
     <div className="app-shell">
       <aside className={`sidebar ${mobileNavOpen ? 'mobile-open' : ''}`}>
         <div className="sidebar-brand">
@@ -109,6 +118,14 @@ export default function App() {
             <Icon name="bills" />
             <span>Bills</span>
           </button>
+          <button
+            className={`sidebar-item ${tab === 'settings' ? 'active' : ''}`}
+            type="button"
+            onClick={() => navTo('settings')}
+          >
+            <Icon name="settings" />
+            <span>Settings</span>
+          </button>
         </nav>
         <div className="sidebar-footer">
           <button className="sidebar-version" type="button" onClick={() => setAboutOpen(true)} title="About Crab Track">
@@ -122,7 +139,9 @@ export default function App() {
         {tab === 'home' && <HomeAssetsPage meta={meta} onMetaRefresh={refreshMeta} openItemId={openRequest?.tab === 'home' ? openRequest.id : null} openNonce={openRequest?.tab === 'home' ? openRequest.nonce : undefined} onOpenConsumed={clearOpenRequest} />}
         {tab === 'tech' && <TechAssetsPage meta={meta} onMetaRefresh={refreshMeta} openItemId={openRequest?.tab === 'tech' ? openRequest.id : null} openNonce={openRequest?.tab === 'tech' ? openRequest.nonce : undefined} onOpenConsumed={clearOpenRequest} />}
         {tab === 'bills' && <BillsPage meta={meta} onMetaRefresh={refreshMeta} openItemId={openRequest?.tab === 'bills' ? openRequest.id : null} openNonce={openRequest?.tab === 'bills' ? openRequest.nonce : undefined} onOpenConsumed={clearOpenRequest} />}
+        {tab === 'settings' && <SettingsPage onMetaRefresh={refreshMeta} />}
       </main>
     </div>
+    </PillColorsContext.Provider>
   )
 }

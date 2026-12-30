@@ -7,6 +7,7 @@ import AttachmentsPanel from '../components/AttachmentsPanel'
 import DataMenu from '../components/DataMenu'
 import CsvImportModal from '../components/CsvImportModal'
 import CategoryPill from '../components/CategoryPill'
+import { LocationPill, StatusPill } from '../components/Pills'
 import type { TechAsset, MetaOptions, HistoryEntry } from '../types'
 
 type Props = { meta: MetaOptions; onMetaRefresh: () => void; openItemId?: number | null; openNonce?: number; onOpenConsumed?: () => void }
@@ -265,10 +266,10 @@ export default function TechAssetsPage({ meta, onMetaRefresh, openItemId, openNo
                 <tr key={item.id} className={`clickable-row ${item.archived ? 'row-archived' : ''} ${item.id && selectedIds.has(item.id) ? 'row-selected' : ''}`.trim()} onClick={() => openView(item)}>
                   <td className="check-col" onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={!!item.id && selectedIds.has(item.id)} onChange={() => item.id && toggleSelect(item.id)} aria-label={`Select ${item.hostname}`} /></td>
                   <td className="mono card-title name-cell" data-label="Hostname">{item.hostname}</td>
-                  <td data-label="Category"><CategoryPill category={item.category} /></td>
-                  <td data-label="Location">{item.location ? <span className="pill-location">{item.location}</span> : <span className="muted">-</span>}</td>
+                  <td data-label="Category"><CategoryPill category={item.category} scope="tech_assets" /></td>
+                  <td data-label="Location"><LocationPill location={item.location} scope="tech_assets" /></td>
                   <td data-label="Network"><NetworkCell item={item} /></td>
-                  <td data-label="Status"><span className="pill-rect">{item.archived ? 'Archived' : 'Active'}</span></td>
+                  <td data-label="Status"><StatusPill archived={item.archived} /></td>
                 </tr>
               ))}
               {!loading && items.length === 0 && <tr><td colSpan={6} className="empty">No tech assets found.</td></tr>}

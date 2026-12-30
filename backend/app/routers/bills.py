@@ -13,6 +13,7 @@ from ..schemas import BillCreate, BillOut, BillUpdate, HistoryEntryOut, ImportRe
 from ..services.common import get_or_404, list_history, normalize_empty
 from ..services.csv_import import import_csv_rows
 from ..services.history import creation_changes, diff_models, record_history
+from ..services.options import register_options_for_record
 
 router = APIRouter(prefix="/api/bills", tags=["bills"])
 
@@ -76,6 +77,7 @@ def create_bill(payload: BillCreate, session: Session = Depends(get_session)):
     obj = Bill(**data)
     obj.updated_at = datetime.utcnow()
     session.add(obj)
+    register_options_for_record(session, "bills", data)
     session.commit()
     session.refresh(obj)
     record_history(session, entity_type="bill", entity_id=obj.id, action="created", changes=creation_changes(obj, FIELDS))
@@ -136,6 +138,7 @@ def update_bill(bill_id: int, payload: BillUpdate, session: Session = Depends(ge
     session.add(obj)
     if changes:
         record_history(session, entity_type="bill", entity_id=obj.id, action="updated", changes=changes)
+    register_options_for_record(session, "bills", data)
     session.commit()
     session.refresh(obj)
     return _serialize(obj)

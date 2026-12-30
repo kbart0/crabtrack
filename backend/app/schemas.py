@@ -3,6 +3,8 @@ from typing import Any, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
+from .services.options import GENERAL_PILL_COLOR_KEYS, clean_hex_color
+
 
 class AttachmentOut(BaseModel):
     id: int
@@ -172,3 +174,79 @@ class BillOut(BillBase):
     id: int
     created_at: datetime
     updated_at: datetime
+
+
+class PillOptionOut(BaseModel):
+    id: int
+    scope: str
+    kind: str
+    name: str
+    color: Optional[str] = None
+
+
+class PillOptionCreate(BaseModel):
+    scope: str
+    kind: str
+    name: str
+    color: Optional[str] = None
+
+    @field_validator("name")
+    @classmethod
+    def name_valid(cls, v: str) -> str:
+        v = (v or "").strip()
+        if not v:
+            raise ValueError("Name is required")
+        if len(v) > 120:
+            raise ValueError("Name must be 120 characters or fewer")
+        return v
+
+    @field_validator("color")
+    @classmethod
+    def color_valid(cls, v: Optional[str]) -> Optional[str]:
+        return clean_hex_color(v)
+
+
+class PillOptionUpdate(BaseModel):
+    name: Optional[str] = None
+    color: Optional[str] = None
+
+    @field_validator("name")
+    @classmethod
+    def name_valid(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        v = v.strip()
+        if not v:
+            raise ValueError("Name cannot be empty")
+        if len(v) > 120:
+            raise ValueError("Name must be 120 characters or fewer")
+        return v
+
+    @field_validator("color")
+    @classmethod
+    def color_valid(cls, v: Optional[str]) -> Optional[str]:
+        return clean_hex_color(v)
+
+
+class PillOptionUpdateOut(BaseModel):
+    option: PillOptionOut
+    updated_items: int = 0
+
+
+class PillColorsUpdate(BaseModel):
+    colors: dict[str, Optional[str]] = Field(default_factory=dict)
+
+    @field_validator("colors")
+    @classmethod
+    def colors_valid(cls, v: dict[str, Optional[str]]) -> dict[str, Optional[str]]:
+        out: dict[str, Optional[str]] = {}
+        for k, val in v.items():
+            if k not in GENERAL_PILL_COLOR_KEYS:
+                raise ValueError(f"Unknown pill color key: {k}")
+            out[k] = clean_hex_color(val)
+        return out
+
+
+class SettingsOut(BaseModel):
+    options: list[PillOptionOut] = Field(default_factory=list)
+    pill_colors: dict[str, Optional[str]] = Field(default_factory=dict)

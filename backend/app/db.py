@@ -25,6 +25,7 @@ def _ensure_bill_columns() -> None:
 
 
 def init_db() -> None:
+    from . import models as _models  # noqa: F401 — ensure all tables are registered on metadata
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     # Ensure DB directory exists for sqlite file paths
     if DATABASE_URL.startswith("sqlite:///"):
@@ -33,6 +34,8 @@ def init_db() -> None:
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)
     SQLModel.metadata.create_all(engine)
     _ensure_bill_columns()
+    from .services.options import seed_options
+    seed_options(engine)
 
 
 def get_session():

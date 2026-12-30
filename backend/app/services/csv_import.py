@@ -13,6 +13,7 @@ from sqlmodel import Session
 
 from ..schemas import ImportResult, ImportRowError
 from .history import creation_changes, record_history
+from .options import register_options_for_record
 
 MAX_CSV_BYTES = 5 * 1024 * 1024
 
@@ -172,6 +173,7 @@ def import_csv_rows(
             obj = model(**clean)
             obj.updated_at = datetime.utcnow()
             session.add(obj)
+            register_options_for_record(session, getattr(model, "__tablename__", ""), clean)
             session.flush()
             record_history(
                 session,

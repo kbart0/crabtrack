@@ -7,6 +7,7 @@ import AttachmentsPanel from '../components/AttachmentsPanel'
 import DataMenu from '../components/DataMenu'
 import CsvImportModal from '../components/CsvImportModal'
 import CategoryPill from '../components/CategoryPill'
+import { LocationPill, StatusPill } from '../components/Pills'
 import type { HomeAsset, MetaOptions, HistoryEntry } from '../types'
 
 type Props = { meta: MetaOptions; onMetaRefresh: () => void; openItemId?: number | null; openNonce?: number; onOpenConsumed?: () => void }
@@ -305,9 +306,9 @@ export default function HomeAssetsPage({ meta, onMetaRefresh, openItemId, openNo
                 <tr key={item.id} className={`clickable-row ${item.archived ? 'row-archived' : ''} ${item.id && selectedIds.has(item.id) ? 'row-selected' : ''}`.trim()} onClick={() => openView(item)}>
                   <td className="check-col" onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={!!item.id && selectedIds.has(item.id)} onChange={() => item.id && toggleSelect(item.id)} aria-label={`Select ${item.name}`} /></td>
                   <td className="card-title name-cell" data-label="Name">{item.name}</td>
-                  <td data-label="Category"><CategoryPill category={item.category} /></td>
-                  <td data-label="Location">{item.location ? <span className="pill-location">{item.location}</span> : <span className="muted">-</span>}</td>
-                  <td data-label="Status"><span className="pill-rect">{item.archived ? 'Archived' : 'Active'}</span></td>
+                  <td data-label="Category"><CategoryPill category={item.category} scope="home_assets" /></td>
+                  <td data-label="Location"><LocationPill location={item.location} scope="home_assets" /></td>
+                  <td data-label="Status"><StatusPill archived={item.archived} /></td>
                 </tr>
               ))}
               {!loading && items.length === 0 && (

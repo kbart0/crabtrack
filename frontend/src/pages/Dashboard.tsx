@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState } from 'react'
 import { api } from '../api/client'
 import CategoryPill from '../components/CategoryPill'
+import { TypePill } from '../components/Pills'
 import type { Bill, HomeAsset, TechAsset } from '../types'
 
 export default function Dashboard({
@@ -94,9 +95,9 @@ export default function Dashboard({
             <tbody>
               {recent.map((r) => (
                 <tr key={`${r.kind}-${r.id}`} className="clickable-row" onClick={() => onOpenItem(r.kind, r.id)}>
-                  <td data-label="Type"><span className={`pill pill-${r.kind}`}>{r.type}</span></td>
+                  <td data-label="Type"><TypePill kind={r.kind} label={r.type} /></td>
                   <td data-label="Name" className="name-cell">{r.name}</td>
-                  <td data-label="Category"><CategoryPill category={r.category} /></td>
+                  <td data-label="Category"><CategoryPill category={r.category} scope={r.kind === 'home' ? 'home_assets' : r.kind === 'tech' ? 'tech_assets' : 'bills'} /></td>
                   <td data-label="Updated" className="muted">{r.updated ? new Date(r.updated + (r.updated.endsWith('Z') ? '' : 'Z')).toLocaleString() : '-'}</td>
                 </tr>
               ))}
