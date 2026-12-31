@@ -372,11 +372,13 @@ export default function HomeAssetsPage({ meta, onMetaRefresh, openItemId, openNo
           </label>
           <label className="field">
             <span className="field-label">Purchase Date</span>
-            {canEdit ? (
-              <input type="date" value={current.purchase_date || ''} onChange={e => set('purchase_date', e.target.value)} />
-            ) : (
-              <div className="readonly-link">{fmtDate(current.purchase_date)}</div>
-            )}
+            <input
+              disabled={!canEdit}
+              type="date"
+              className={!canEdit && !current.purchase_date ? 'date-view-empty' : undefined}
+              value={current.purchase_date || ''}
+              onChange={e => set('purchase_date', e.target.value)}
+            />
           </label>
 
           <div className="field">
@@ -390,11 +392,13 @@ export default function HomeAssetsPage({ meta, onMetaRefresh, openItemId, openNo
           {!current.lifetime_warranty && (
             <label className="field">
               <span className="field-label">Warranty Expires</span>
-              {canEdit ? (
-                <input type="date" value={current.warranty_expires || ''} onChange={e => set('warranty_expires', e.target.value)} />
-              ) : (
-                <div className="readonly-link">{fmtDate(current.warranty_expires)}</div>
-              )}
+              <input
+                disabled={!canEdit}
+                type="date"
+                className={!canEdit && !current.warranty_expires ? 'date-view-empty' : undefined}
+                value={current.warranty_expires || ''}
+                onChange={e => set('warranty_expires', e.target.value)}
+              />
             </label>
           )}
 

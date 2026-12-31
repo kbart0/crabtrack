@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.3
+- Refined Home Assets date view-mode behavior (supersedes 1.5.2): **Purchase Date** and **Warranty Expires** remain visible date input boxes in view mode (still showing saved dates), while the browser `mm/dd/yyyy` helper/format hint is only shown in edit/create mode (hidden in view mode when empty, matching placeholder behavior on Tech Assets fields like Internal DNS)
+
 ## 1.5.2
 - Home Assets detail **view mode**: **Purchase Date** and **Warranty Expires** now render as plain read-only values (`YYYY-MM-DD`, or `-` when empty) instead of disabled date inputs, removing the browser `mm/dd/yyyy` placeholder/helper text and calendar icon; edit/create mode date pickers are unchanged
 

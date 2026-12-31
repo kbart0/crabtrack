@@ -788,3 +788,17 @@ tbody tr:hover { background: #fafcff; }
   .settings-panel { padding: 12px 14px; }
   .color-swatch { width: 24px; height: 24px; }
 }
+
+/* Hide native mm/dd/yyyy date format hint in view mode when empty (shown again in edit/create) */
+.field input[type="date"].date-view-empty {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.field input[type="date"].date-view-empty::-webkit-datetime-edit,
+.field input[type="date"].date-view-empty::-webkit-datetime-edit-month-field,
+.field input[type="date"].date-view-empty::-webkit-datetime-edit-day-field,
+.field input[type="date"].date-view-empty::-webkit-datetime-edit-year-field,
+.field input[type="date"].date-view-empty::-webkit-datetime-edit-text {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
