@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.6.0
+- Added whole-app **Backup & Restore** as a full-width **Backup & Restore** card at the top of **Settings** (independent of the pill-option lists so restores still work even if Settings lists fail to load)
+- **Download Backup (.zip)** creates one zip archive containing:
+  - `manifest.json` (backup format, app version, timestamp, row counts, upload file count/bytes, and `app.db` SHA-256 checksum)
+  - `app.db`, a consistent point-in-time snapshot made with SQLite's online backup API (`PRAGMA integrity_check` verified, standalone rollback journal mode)
+  - `uploads/` with all uploaded photos and file attachments
+  - Together this preserves Home/Tech Assets, Bills, archived items, attachment ownership/links, full History, custom categories/locations, and all pill colors (unlike per-module CSV export/import). The zip is streamed from disk and its temporary files are deleted after download
+- **Restore from a backup (Full Replace)** via a confirmation modal requiring typing `RESTORE` (also verified server-side):
+  - Uploads and validates the zip in a staging folder *before* interrupting normal app usage: zip-slip/absolute-path/backslash/duplicate/symlink protection, compressed and uncompressed size limits, manifest format compatibility check (rejects backups from a newer format), SHA-256 checksum, and SQLite `integrity_check` + required-table verification
+  - Rebases `attachments.stored_path` to the target instance's `UPLOAD_DIR` so photos and files work even when restoring to a different upload path
+  - Writes an atomic **pre-restore safety snapshot** on the server (`pre-restore-latest.zip` alongside the database, keeping the latest one; downloadable from Settings or `GET /api/backup/pre-restore`) before replacing anything
+  - Briefly pauses `/api` requests during the swap (`503` with `Retry-After` while restoring; `/health` stays up), waits for in-flight requests to drain, checkpoints WAL, disposes pooled SQLAlchemy connections, swaps `app.db` and `uploads/` with automatic rollback to the previous data on failure, then runs `init_db()` to migrate older backups forward (without re-adding removed default options because the `options_seeded` flag is preserved)
+  - On success, shows restored row counts and automatically reloads the browser so every page loads the restored state
+- New endpoints: `GET /api/backup/export`, `POST /api/backup/restore`, `GET /api/backup/status`, `GET /api/backup/pre-restore`. Uses only Python standard library modules (`zipfile`, `sqlite3`) — no new dependencies
+
 ## 1.5.3
 - Refined Home Assets date view-mode behavior (supersedes 1.5.2): **Purchase Date** and **Warranty Expires** remain visible date input boxes in view mode (still showing saved dates), while the browser `mm/dd/yyyy` helper/format hint is only shown in edit/create mode (hidden in view mode when empty, matching placeholder behavior on Tech Assets fields like Internal DNS)
 

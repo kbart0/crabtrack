@@ -802,3 +802,60 @@ tbody tr:hover { background: #fafcff; }
   color: transparent;
   -webkit-text-fill-color: transparent;
 }
+
+/* Backup & Restore */
+.dot-backup { background: #0ea5e9; }
+.backup-panel { margin-bottom: 16px; }
+.backup-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.backup-col { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; }
+.backup-desc { margin: 0; font-size: 13px; line-height: 1.5; }
+.backup-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.backup-actions .btn { text-decoration: none; display: inline-flex; align-items: center; }
+.backup-meta { font-size: 12px; line-height: 1.4; }
+.backup-file-name { font-size: 12px; word-break: break-all; }
+.backup-warning {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #fcd34d;
+  background: #fffbeb;
+  color: #92400e;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.restore-file-box {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8fafc;
+  font-size: 12px;
+  margin-bottom: 12px;
+  word-break: break-all;
+}
+.restore-warning-list { margin: 0; padding-left: 18px; }
+.restore-warning-list li + li { margin-top: 4px; }
+.restore-progress {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #1e40af;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.restore-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-light);
+  border-radius: 8px;
+  background: #f8fafc;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+@media (max-width: 800px) {
+  .backup-columns { grid-template-columns: 1fr; gap: 18px; }
+  .restore-summary { grid-template-columns: 1fr; }
+}

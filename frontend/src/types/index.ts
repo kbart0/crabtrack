@@ -114,3 +114,20 @@ export type SettingsData = {
   options: PillOption[]
   pill_colors: Record<string, string | null>
 }
+
+export type BackupStatusInfo = {
+  pre_restore: {
+    exists: boolean
+    size_bytes: number
+    modified_at: string | null
+  }
+}
+
+export type BackupRestoreResult = {
+  ok: boolean
+  restored: Record<string, number>
+  warnings: string[]
+  pre_restore_saved: boolean
+  backup_created_at?: string | null
+  backup_app_version?: string | null
+}

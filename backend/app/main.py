@@ -1,13 +1,14 @@
 import os
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from .db import init_db
-from .routers import home_assets, tech_assets, bills, attachments, meta, settings
+from .routers import home_assets, tech_assets, bills, attachments, meta, settings, backup
+from .services.backup import leave_request, try_enter_request
 from . import about
 
 app = FastAPI(title="Crab Track")
@@ -21,12 +22,29 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def backup_restore_guard(request: Request, call_next):
+    path = request.url.path
+    if not try_enter_request(path):
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "A restore is currently in progress. Please try again in a few moments."},
+            headers={"Retry-After": "5"},
+        )
+    try:
+        return await call_next(request)
+    finally:
+        leave_request(path)
+
+
 app.include_router(home_assets.router)
 app.include_router(tech_assets.router)
 app.include_router(bills.router)
 app.include_router(attachments.router)
 app.include_router(meta.router)
 app.include_router(settings.router)
+app.include_router(backup.router)
 app.include_router(about.router)
 
 

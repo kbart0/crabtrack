@@ -2,7 +2,7 @@
 
 A lightweight, self-hosted web app for tracking **Home Assets**, **Tech Assets**, and **Monthly Bills**.
 
-> **Current version: 1.5.3.** Version 1.0.0 was the completed baseline; further changes are tracked as new versions in [CHANGELOG.md](CHANGELOG.md).
+> **Current version: 1.6.0.** Version 1.0.0 was the completed baseline; further changes are tracked as new versions in [CHANGELOG.md](CHANGELOG.md).
 
 - **Frontend:** React + Vite (SPA)
 - **Backend:** FastAPI (Python)
@@ -38,6 +38,15 @@ A lightweight, self-hosted web app for tracking **Home Assets**, **Tech Assets**
   - **Rename** also updates existing items using that value (logged in item History); **Remove** only removes the dropdown option and leaves existing records untouched
   - Custom values added via item forms or CSV import appear automatically in the pick lists
 - **Other Pill Colors** uses a dropdown to pick Status, Autopay, Frequency, or Dashboard Type pills and customize their color (with a live preview), and **Reset All Colors** in the page header restores all default pill colors at once
+
+### Backup & Restore
+- **Settings → Backup & Restore** saves or restores the entire app in a single `.zip` file — ideal for moving to a new instance or disaster recovery
+- **Download Backup (.zip)** bundles a consistent SQLite snapshot (`app.db`) plus `uploads/` and a `manifest.json` (row counts, app version, SHA-256 checksum): all Home/Tech Assets, Bills, photos, attachments, History, archived items, and Settings lists/colors
+- **Restore Backup** performs a **full replace** after confirmation in a modal (type `RESTORE`):
+  - The zip is validated and extracted safely in staging (path/zip-slip checks, size limits, manifest format check, SHA-256 and SQLite integrity checks) before touching live data
+  - Attachment paths are rebased to the current `UPLOAD_DIR`, so backups restore cleanly to a fresh instance
+  - A pre-restore safety copy of the previous data is saved on the server (`pre-restore-latest.zip` next to `app.db`, keeping the most recent one) and can be downloaded from the Backup & Restore card
+  - API requests pause briefly during the final file swap; on success the page reloads automatically
 
 ### UI behavior
 - Left sidebar navigation for **Crab Track**: **Dashboard**, **Assets** (**Home** / **Tech**), **Bills**, and **Settings**, with icons and the current version at the bottom
@@ -102,28 +111,31 @@ The app stores:
 
 Both live in the `app_data` Docker volume.
 
-### Backup (simple)
-Create a backup copy of the DB and uploads from the running container:
+### Recommended: in-app Backup & Restore (zip)
+- Open **Settings → Backup & Restore** and click **Download Backup (.zip)**. This produces one portable file with a consistent database snapshot, all uploads, and a manifest — no downtime required.
+- To restore onto a new instance: start the new container with an empty `app_data` volume, open **Settings → Backup & Restore**, choose the `.zip`, click **Restore Backup...**, type `RESTORE`, and confirm. All items, IDs, attachments, History, and Settings come back with their original links intact.
+
+### Alternative: manual volume file copies (CLI)
+You can also copy the volume files directly with Docker:
 
 ```bash
-# DB backup
+# Stop the app first so the SQLite file is consistent
+docker compose stop app
 docker compose cp app:/data/app.db ./backup-app.db
-
-# uploads backup (copy directory contents)
 docker compose cp app:/data/uploads ./backup-uploads
+docker compose start app
 ```
 
-### Restore
+Manual restore:
+
 ```bash
-docker compose down
-# Restore files into the volume by copying back into a running container
-docker compose up -d
+docker compose stop app
 docker compose cp ./backup-app.db app:/data/app.db
 docker compose cp ./backup-uploads/. app:/data/uploads
-docker compose restart app
+docker compose start app
 ```
 
-> Note: For a fully consistent backup, stop the app before copying the DB.
+> Prefer the in-app zip backup/restore when possible: plain `cp` of a running SQLite DB can capture an inconsistent state, and manual file copies do not rebase `stored_path` if `UPLOAD_DIR` changes.
 
 ## Local development (optional)
 

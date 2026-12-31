@@ -37,6 +37,12 @@ export const api = {
     fd.append('file', file)
     return fetch(`/api/${entity}/import`, { method: 'POST', body: fd }).then((r) => handle<T>(r))
   },
+  restoreBackup: <T>(file: File, confirmText: string) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    fd.append('confirm', confirmText)
+    return fetch('/api/backup/restore', { method: 'POST', body: fd }).then((r) => handle<T>(r))
+  },
   exportUrl: (entity: 'home-assets' | 'tech-assets' | 'bills', params: Record<string, string>) => {
     const qs = new URLSearchParams(params)
     return `/api/${entity}/export?${qs.toString()}`
