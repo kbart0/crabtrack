@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.2
+- Home Assets detail **view mode**: **Purchase Date** and **Warranty Expires** now render as plain read-only values (`YYYY-MM-DD`, or `-` when empty) instead of disabled date inputs, removing the browser `mm/dd/yyyy` placeholder/helper text and calendar icon; edit/create mode date pickers are unchanged
+
 ## 1.5.1
 - Cleaned up the **Settings** page layout: options are no longer all listed expanded on the page
 - Each Category and Location card now has a **pick list (dropdown)** containing the exact same options (and alphabetical order) as the dropdowns on Home Assets, Tech Assets, and Bills; choosing one shows a single compact editor with live pill preview, name (with **Rename** / **Cancel** and **Remove**), and pill color controls, plus a compact **Add new** row below

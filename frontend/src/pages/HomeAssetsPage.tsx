@@ -372,7 +372,11 @@ export default function HomeAssetsPage({ meta, onMetaRefresh, openItemId, openNo
           </label>
           <label className="field">
             <span className="field-label">Purchase Date</span>
-            <input disabled={!canEdit} type="date" value={current.purchase_date || ''} onChange={e => set('purchase_date', e.target.value)} />
+            {canEdit ? (
+              <input type="date" value={current.purchase_date || ''} onChange={e => set('purchase_date', e.target.value)} />
+            ) : (
+              <div className="readonly-link">{fmtDate(current.purchase_date)}</div>
+            )}
           </label>
 
           <div className="field">
@@ -386,7 +390,11 @@ export default function HomeAssetsPage({ meta, onMetaRefresh, openItemId, openNo
           {!current.lifetime_warranty && (
             <label className="field">
               <span className="field-label">Warranty Expires</span>
-              <input disabled={!canEdit} type="date" value={current.warranty_expires || ''} onChange={e => set('warranty_expires', e.target.value)} />
+              {canEdit ? (
+                <input type="date" value={current.warranty_expires || ''} onChange={e => set('warranty_expires', e.target.value)} />
+              ) : (
+                <div className="readonly-link">{fmtDate(current.warranty_expires)}</div>
+              )}
             </label>
           )}
 
