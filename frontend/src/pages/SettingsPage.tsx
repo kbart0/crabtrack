@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../api/client'
-import BackupRestoreSection from '../components/BackupRestoreSection'
 import CategoryPill from '../components/CategoryPill'
 import { LocationPill } from '../components/Pills'
 import { PRESET_COLORS, defaultCategoryHex, pillStyleFromHex } from '../pillColors'
@@ -623,9 +622,9 @@ export default function SettingsPage({ onMetaRefresh }: Props) {
     <div>
       <div className="page-header">
         <div>
-          <h2>Settings</h2>
+          <h2>Customization</h2>
           <p>
-            Back up or restore the whole app, or pick a category, location, or pill type from a list below to rename, remove, or recolor it.
+            Pick a category, location, or pill type from a list to rename, remove, or recolor it.
             Renaming updates existing items; removing only removes from dropdowns.
           </p>
         </div>
@@ -644,8 +643,6 @@ export default function SettingsPage({ onMetaRefresh }: Props) {
 
       {error && <div className="error-banner">{error}</div>}
       {success && <div className="success-banner">{success}</div>}
-
-      <BackupRestoreSection />
 
       {loading ? (
         <div className="panel settings-panel"><span className="muted">Loading settings...</span></div>

@@ -2,7 +2,7 @@
 
 A lightweight, self-hosted web app for tracking **Home Assets**, **Tech Assets**, and **Monthly Bills**.
 
-> **Current version: 1.6.1.** Version 1.0.0 was the completed baseline; further changes are tracked as new versions in [CHANGELOG.md](CHANGELOG.md).
+> **Current version: 1.6.2.** Version 1.0.0 was the completed baseline; further changes are tracked as new versions in [CHANGELOG.md](CHANGELOG.md).
 
 - **Frontend:** React + Vite (SPA)
 - **Backend:** FastAPI (Python)
@@ -32,8 +32,9 @@ A lightweight, self-hosted web app for tracking **Home Assets**, **Tech Assets**
 - List columns: **Name, Category, Amount, Frequency, Autopay** (default sort: Name)
 - Archive / Unarchive, Delete (permanent), CSV export
 
-### Settings
-- Open **Settings** from the left sidebar (gear icon) to customize **Categories** (Home, Tech, Bills), **Location names** (Home, Tech), and **pill colors**
+### Settings (Customization)
+- Open **Settings** from the left sidebar (gear icon) to expand its sub-pages: **Customization** and **Backup & Restore**
+- **Customization** lets you manage **Categories** (Home, Tech, Bills), **Location names** (Home, Tech), and **pill colors**
 - Each category/location card uses a **pick list (dropdown)** with the same options as the item forms: pick one to see its live preview and edit its name or pill color (swatches, custom color picker, **Default** reset), or use the compact row below to **Add** a new one
   - **Rename** also updates existing items using that value (logged in item History); **Remove** only removes the dropdown option and leaves existing records untouched
   - Custom values added via item forms or CSV import appear automatically in the pick lists
@@ -49,7 +50,7 @@ A lightweight, self-hosted web app for tracking **Home Assets**, **Tech Assets**
   - API requests pause briefly during the final file swap; on success the page reloads automatically
 
 ### UI behavior
-- Left sidebar navigation for **Crab Track**: **Dashboard**, **Assets** (**Home** / **Tech**), **Bills**, and **Settings**, with icons and the current version at the bottom
+- Left sidebar navigation for **Crab Track**: **Dashboard**, **Assets** (**Home** / **Tech**), **Bills**, and **Settings** (**Customization** / **Backup & Restore**), with icons and the current version at the bottom
 - Color accents: Home orange, Tech blue, Bills green (Add buttons, dashboard counts/totals, Recently Updated type pills); category values render as color-coded pills (customizable in **Settings**)
 - Index pages show list/table with search/filter text, sortable column headers, and `Active | Archived | All` filter
 - Row click opens an inline detail/edit page (same as Dashboard Recently Updated rows); select rows via checkboxes for bulk **Archive/Unarchive/Delete** (per-row Archive removed)

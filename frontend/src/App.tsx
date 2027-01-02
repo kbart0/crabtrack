@@ -4,6 +4,7 @@ import HomeAssetsPage from './pages/HomeAssetsPage'
 import TechAssetsPage from './pages/TechAssetsPage'
 import BillsPage from './pages/BillsPage'
 import SettingsPage from './pages/SettingsPage'
+import BackupRestorePage from './pages/BackupRestorePage'
 import Icon from './components/Icons'
 import AboutModal from './components/AboutModal'
 import { api } from './api/client'
@@ -11,7 +12,7 @@ import { PillColorsContext } from './pillContext'
 import type { MetaOptions } from './types'
 import pkg from '../package.json'
 
-type Tab = 'dashboard' | 'home' | 'tech' | 'bills' | 'settings'
+type Tab = 'dashboard' | 'home' | 'tech' | 'bills' | 'settings_customization' | 'settings_backup'
 
 const emptyMeta: MetaOptions = {
   home_assets: { category: ['Appliance', 'Electronic', 'Furniture', 'Other', 'Tool'], location: ['Basement', 'Bedroom', 'Full Bathroom', 'Garage', 'Half Bathroom', 'Hall Closet', 'Kitchen', 'Living Room', 'Office'] },
@@ -22,6 +23,7 @@ const emptyMeta: MetaOptions = {
 export default function App() {
   const [tab, setTab] = useState<Tab>('dashboard')
   const [assetsOpen, setAssetsOpen] = useState(true)
+  const [settingsOpen, setSettingsOpen] = useState(true)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const [meta, setMeta] = useState<MetaOptions>(emptyMeta)
@@ -118,14 +120,38 @@ export default function App() {
             <Icon name="bills" />
             <span>Bills</span>
           </button>
-          <button
-            className={`sidebar-item ${tab === 'settings' ? 'active' : ''}`}
-            type="button"
-            onClick={() => navTo('settings')}
-          >
-            <Icon name="settings" />
-            <span>Settings</span>
-          </button>
+          <div className="sidebar-group">
+            <button
+              className={`sidebar-item ${tab === 'settings_customization' || tab === 'settings_backup' ? 'group-active' : ''}`}
+              type="button"
+              aria-expanded={settingsOpen}
+              onClick={() => setSettingsOpen(o => !o)}
+            >
+              <Icon name="settings" />
+              <span>Settings</span>
+              <span className={`group-caret ${settingsOpen ? 'open' : ''}`} aria-hidden="true">▸</span>
+            </button>
+            {settingsOpen && (
+              <div className="sidebar-subitems">
+                <button
+                  className={`sidebar-item subitem ${tab === 'settings_customization' ? 'active' : ''}`}
+                  type="button"
+                  onClick={() => navTo('settings_customization')}
+                >
+                  <Icon name="customize" size={16} />
+                  <span>Customization</span>
+                </button>
+                <button
+                  className={`sidebar-item subitem ${tab === 'settings_backup' ? 'active' : ''}`}
+                  type="button"
+                  onClick={() => navTo('settings_backup')}
+                >
+                  <Icon name="backup" size={16} />
+                  <span>Backup &amp; Restore</span>
+                </button>
+              </div>
+            )}
+          </div>
         </nav>
         <div className="sidebar-footer">
           <button className="sidebar-version" type="button" onClick={() => setAboutOpen(true)} title="About Crab Track">
@@ -139,7 +165,8 @@ export default function App() {
         {tab === 'home' && <HomeAssetsPage meta={meta} onMetaRefresh={refreshMeta} openItemId={openRequest?.tab === 'home' ? openRequest.id : null} openNonce={openRequest?.tab === 'home' ? openRequest.nonce : undefined} onOpenConsumed={clearOpenRequest} />}
         {tab === 'tech' && <TechAssetsPage meta={meta} onMetaRefresh={refreshMeta} openItemId={openRequest?.tab === 'tech' ? openRequest.id : null} openNonce={openRequest?.tab === 'tech' ? openRequest.nonce : undefined} onOpenConsumed={clearOpenRequest} />}
         {tab === 'bills' && <BillsPage meta={meta} onMetaRefresh={refreshMeta} openItemId={openRequest?.tab === 'bills' ? openRequest.id : null} openNonce={openRequest?.tab === 'bills' ? openRequest.nonce : undefined} onOpenConsumed={clearOpenRequest} />}
-        {tab === 'settings' && <SettingsPage onMetaRefresh={refreshMeta} />}
+        {tab === 'settings_customization' && <SettingsPage onMetaRefresh={refreshMeta} />}
+        {tab === 'settings_backup' && <BackupRestorePage />}
       </main>
     </div>
     </PillColorsContext.Provider>

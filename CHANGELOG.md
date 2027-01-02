@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.2
+- Split **Settings** into two sidebar sub-pages (like Assets): **Customization** and **Backup & Restore**
+- **Customization** (`Settings → Customization`) keeps the category/location pick lists, rename/remove controls, pill color customization, and **Reset All Colors** (no backup/restore UI)
+- **Backup & Restore** (`Settings → Backup & Restore`) is now a dedicated page containing only the full-app backup download and restore workflow
+- Added Settings sub-navigation icons and active-state handling for the new sub-pages; mobile sidebar behavior reuses the existing collapsible group styling
+
 ## 1.6.1
 - Fixed a layout overflow bug that caused extra white space / horizontal overflow to the right of the screen (most noticeable on the Settings page)
 - Root cause: `.page` (the main content area) was a flex-row item with `width: 100%` but no `flex`/`min-width: 0`, so it resolved to the full container width instead of the remaining space beside the 240px sidebar and pushed the layout wider than the viewport; `.page` is now `flex: 1 1 0%; min-width: 0; overflow-x: clip`
