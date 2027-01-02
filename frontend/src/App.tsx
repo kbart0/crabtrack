@@ -23,7 +23,7 @@ const emptyMeta: MetaOptions = {
 export default function App() {
   const [tab, setTab] = useState<Tab>('dashboard')
   const [assetsOpen, setAssetsOpen] = useState(true)
-  const [settingsOpen, setSettingsOpen] = useState(true)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const [meta, setMeta] = useState<MetaOptions>(emptyMeta)
