@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.1
+- Fixed a layout overflow bug that caused extra white space / horizontal overflow to the right of the screen (most noticeable on the Settings page)
+- Root cause: `.page` (the main content area) was a flex-row item with `width: 100%` but no `flex`/`min-width: 0`, so it resolved to the full container width instead of the remaining space beside the 240px sidebar and pushed the layout wider than the viewport; `.page` is now `flex: 1 1 0%; min-width: 0; overflow-x: clip`
+- Also constrained Settings controls that can have large intrinsic widths (native `<select>` option text and the hidden file input wrapper) with `min-width: 0` / positioned clipping so they shrink within the grid instead of forcing overflow
+
 ## 1.6.0
 - Added whole-app **Backup & Restore** as a full-width **Backup & Restore** card at the top of **Settings** (independent of the pill-option lists so restores still work even if Settings lists fail to load)
 - **Download Backup (.zip)** creates one zip archive containing:

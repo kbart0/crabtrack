@@ -117,7 +117,7 @@ button { cursor: pointer; }
 .sidebar-version:hover { color: var(--primary); text-decoration: underline; }
 .mobile-version, .mobile-menu-btn { display: none; }
 
-.page { padding: 24px; max-width: 1400px; width: 100%; margin: 0 auto; }
+.page { flex: 1 1 0%; min-width: 0; padding: 24px; max-width: 1400px; margin-inline: auto; box-sizing: border-box; overflow-x: clip; }
 .page-header {
   display: flex;
   align-items: flex-start;
@@ -694,9 +694,11 @@ tbody tr:hover { background: #fafcff; }
 .detail-footer:empty { display: none; }
 
 /* Styled file picker (replaces default "Choose File" button) */
-.file-picker { display: inline-flex; align-items: center; }
+.file-picker { display: inline-flex; align-items: center; position: relative; max-width: 100%; }
 .file-picker-input {
   position: absolute;
+  left: 0;
+  top: 0;
   width: 1px;
   height: 1px;
   padding: 0;
@@ -740,8 +742,8 @@ tbody tr:hover { background: #fafcff; }
 .dot-other { background: #6366f1; }
 .settings-count { font-size: 12px; font-weight: 600; color: var(--muted); background: #f2f4f7; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
 
-.settings-pick-block { display: flex; flex-direction: column; gap: 6px; }
-.settings-pick { width: 100%; font-size: 14px; color: var(--text); cursor: pointer; }
+.settings-pick-block { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.settings-pick { width: 100%; min-width: 0; max-width: 100%; font-size: 14px; color: var(--text); cursor: pointer; }
 .settings-pick:not(:disabled):hover { border-color: #98a2b3; }
 .settings-pick:disabled { background: #f8fafc; color: var(--muted); cursor: not-allowed; }
 
