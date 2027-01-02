@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api/client'
-import DetailPage from '../components/DetailPage'
+import { DetailSection, DetailRow, EditRow, formatDetailDateTime, textOrDash } from '../components/DetailSection'
 import CreatableSelect from '../components/CreatableSelect'
 import HistoryPanel from '../components/HistoryPanel'
 import AttachmentsPanel from '../components/AttachmentsPanel'
@@ -208,7 +208,7 @@ export default function TechAssetsPage({ meta, onMetaRefresh, openItemId, openNo
 
   const exportCsv = () => window.open(api.exportUrl('tech-assets', { archived, q, sort, dir }), '_blank')
 
-  const modalTitle = mode === 'create' ? 'Add Tech Asset' : (mode === 'edit' ? `Edit: ${current.hostname || 'Tech Asset'}` : (current.hostname || 'Tech Asset'))
+  const detailHeading = current.hostname && current.hostname.trim() ? current.hostname : (mode === 'create' ? 'New Tech Asset' : 'Tech Asset')
 
   return (
     <div>
@@ -279,64 +279,193 @@ export default function TechAssetsPage({ meta, onMetaRefresh, openItemId, openNo
       </div>
       </>)}
 
-      {detailOpen && <DetailPage
-        title={modalTitle}
-        subtitle="Tech Assets"
-        onBack={() => { if (!saving) setDetailOpen(false) }}
-        headerActions={mode === 'view' ? (
-          <>
-            <button className="btn btn-primary btn-small" onClick={() => setMode('edit')}>Edit</button>
-            <button className="btn btn-secondary btn-small" onClick={() => archiveToggle()} disabled={saving}>{current.archived ? 'Unarchive' : 'Archive'}</button>
-            <button className="btn btn-danger btn-small" onClick={remove} disabled={saving}>Delete</button>
-          </>
-        ) : (
-          <>
-            <button className="btn btn-secondary btn-small" onClick={() => { if (mode === 'create') setDetailOpen(false); else { setMode('view'); if (current.id) refreshCurrent(current.id) } }} disabled={saving}>Cancel</button>
-            <button className="btn btn-primary btn-small" onClick={save} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
-          </>
-        )}
-      >
-        {error && <div className="error-banner">{error}</div>}
-        {modalError && <div className="error-banner">{modalError}</div>}
-        <div className="form-grid">
-          <label className="field">
-            <span className="field-label">Hostname *</span>
-            <input type="text" className="mono" disabled={mode === 'view'} value={current.hostname} onChange={e => set('hostname', e.target.value)} />
-          </label>
-          <CreatableSelect label="Category" required value={current.category} options={meta.tech_assets.category} disabled={mode === 'view'} onChange={v => set('category', v)} />
-          <CreatableSelect label="Location" required value={current.location} options={meta.tech_assets.location} disabled={mode === 'view'} onChange={v => set('location', v)} />
-          <label className="field"><span className="field-label">Make</span><input type="text" disabled={mode === 'view'} value={current.make || ''} onChange={e => set('make', e.target.value)} /></label>
-          <label className="field"><span className="field-label">Model</span><input type="text" disabled={mode === 'view'} value={current.model || ''} onChange={e => set('model', e.target.value)} /></label>
-          <label className="field"><span className="field-label">Serial Number</span><input type="text" className="mono" disabled={mode === 'view'} value={current.serial_number || ''} onChange={e => set('serial_number', e.target.value)} /></label>
+      {detailOpen && (
+        <div className="detail-view-shell">
+          <div className="detail-topbar">
+            <div className="detail-topbar-left">
+              <button className="btn btn-secondary btn-small" type="button" onClick={() => { if (!saving) setDetailOpen(false) }} disabled={saving}>← Back</button>
+              <span className="detail-topbar-section">Tech Assets</span>
+            </div>
+            <div className="detail-topbar-actions">
+              {mode === 'view' ? (
+                <>
+                  <button className="btn btn-primary btn-small" type="button" onClick={() => setMode('edit')}>Edit</button>
+                  <button className="btn btn-secondary btn-small" type="button" onClick={() => archiveToggle()} disabled={saving}>{current.archived ? 'Unarchive' : 'Archive'}</button>
+                  <button className="btn btn-danger btn-small" type="button" onClick={remove} disabled={saving}>Delete</button>
+                </>
+              ) : (
+                <>
+                  <button className="btn btn-secondary btn-small" type="button" onClick={() => { if (mode === 'create') setDetailOpen(false); else { setMode('view'); if (current.id) refreshCurrent(current.id) } }} disabled={saving}>Cancel</button>
+                  <button className="btn btn-primary btn-small" type="button" onClick={save} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
+                </>
+              )}
+            </div>
+          </div>
 
-          <div className="section-title">Network</div>
-          <label className="field"><span className="field-label">IP Address</span><input type="text" className="mono" disabled={mode === 'view'} value={current.ip_address || ''} onChange={e => set('ip_address', e.target.value)} placeholder={mode !== 'view' ? 'e.g. 192.168.1.10' : undefined} /></label>
-          <label className="field"><span className="field-label">Internal DNS</span><input type="text" className="mono" disabled={mode === 'view'} value={current.internal_dns || ''} onChange={e => set('internal_dns', e.target.value)} placeholder={mode !== 'view' ? 'e.g. server.local.example.com' : undefined} /></label>
-          <label className="field"><span className="field-label">Tailscale IP</span><input type="text" className="mono" disabled={mode === 'view'} value={current.tailscale_ip || ''} onChange={e => set('tailscale_ip', e.target.value)} placeholder={mode !== 'view' ? 'e.g. 100.x.y.z' : undefined} /></label>
-          <label className="field"><span className="field-label">Tailscale DNS</span><input type="text" className="mono" disabled={mode === 'view'} value={current.tailscale_dns || ''} onChange={e => set('tailscale_dns', e.target.value)} placeholder={mode !== 'view' ? 'e.g. host.ts.net' : undefined} /></label>
-          <label className="field"><span className="field-label">MAC Address</span><input type="text" className="mono" disabled={mode === 'view'} value={current.mac_address || ''} onChange={e => set('mac_address', e.target.value)} placeholder={mode !== 'view' ? 'e.g. AA:BB:CC:DD:EE:FF' : undefined} /></label>
+          {error && <div className="error-banner">{error}</div>}
+          {modalError && <div className="error-banner">{modalError}</div>}
 
-          <div className="section-title">Hardware / OS</div>
-          <label className="field"><span className="field-label">OS</span><input type="text" disabled={mode === 'view'} value={current.os || ''} onChange={e => set('os', e.target.value)} /></label>
-          <label className="field"><span className="field-label">CPU</span><input type="text" disabled={mode === 'view'} value={current.cpu || ''} onChange={e => set('cpu', e.target.value)} /></label>
-          <label className="field"><span className="field-label">RAM</span><input type="text" disabled={mode === 'view'} value={current.ram || ''} onChange={e => set('ram', e.target.value)} /></label>
-          <label className="field"><span className="field-label">Disk</span><input type="text" disabled={mode === 'view'} value={current.disk || ''} onChange={e => set('disk', e.target.value)} /></label>
+          <section className="detail-card detail-title-card">
+            <div className="detail-title-info">
+              <div className="detail-title-eyebrow detail-eyebrow-tech">{mode === 'create' ? 'New Tech Asset' : 'Tech Asset'}</div>
+              <h2 className="detail-title-name">{detailHeading}</h2>
+              <div className="detail-timestamps">
+                <span><span className="detail-ts-label">Created:</span> {formatDetailDateTime(current.created_at)}</span>
+                <span className="detail-ts-sep" aria-hidden="true">•</span>
+                <span><span className="detail-ts-label">Updated:</span> {formatDetailDateTime(current.updated_at)}</span>
+              </div>
+            </div>
+            <div className="detail-title-status">
+              <StatusPill archived={!!current.archived} />
+            </div>
+          </section>
 
-          <label className="field full"><span className="field-label">Notes</span><textarea disabled={mode === 'view'} value={current.notes || ''} onChange={e => set('notes', e.target.value)} /></label>
+          <DetailSection title="Details">
+            {mode !== 'view' ? (
+              <div className="detail-edit-list">
+                <EditRow label="Hostname *">
+                  <div className="field">
+                    <input type="text" className="mono" value={current.hostname} onChange={e => set('hostname', e.target.value)} />
+                  </div>
+                </EditRow>
+                <EditRow label="Category *">
+                  <CreatableSelect hideLabel label="Category" required value={current.category} options={meta.tech_assets.category} onChange={v => set('category', v)} />
+                </EditRow>
+                <EditRow label="Location *">
+                  <CreatableSelect hideLabel label="Location" required value={current.location} options={meta.tech_assets.location} onChange={v => set('location', v)} />
+                </EditRow>
+                <EditRow label="Make">
+                  <div className="field">
+                    <input type="text" value={current.make || ''} onChange={e => set('make', e.target.value)} />
+                  </div>
+                </EditRow>
+                <EditRow label="Model">
+                  <div className="field">
+                    <input type="text" value={current.model || ''} onChange={e => set('model', e.target.value)} />
+                  </div>
+                </EditRow>
+                <EditRow label="Serial Number">
+                  <div className="field">
+                    <input type="text" className="mono" value={current.serial_number || ''} onChange={e => set('serial_number', e.target.value)} />
+                  </div>
+                </EditRow>
+                <EditRow label="Notes" top>
+                  <div className="field">
+                    <textarea value={current.notes || ''} onChange={e => set('notes', e.target.value)} />
+                  </div>
+                </EditRow>
+              </div>
+            ) : (
+              <dl className="detail-dl">
+                <DetailRow label="Hostname">{textOrDash(current.hostname, true)}</DetailRow>
+                <DetailRow label="Category"><CategoryPill category={current.category} scope="tech_assets" /></DetailRow>
+                <DetailRow label="Location"><LocationPill location={current.location} scope="tech_assets" /></DetailRow>
+                <DetailRow label="Make">{textOrDash(current.make)}</DetailRow>
+                <DetailRow label="Model">{textOrDash(current.model)}</DetailRow>
+                <DetailRow label="Serial Number">{textOrDash(current.serial_number, true)}</DetailRow>
+                <DetailRow label="Notes" top>{textOrDash(current.notes)}</DetailRow>
+              </dl>
+            )}
+          </DetailSection>
+
+          <DetailSection title="Network">
+            {mode !== 'view' ? (
+              <div className="detail-edit-list">
+                <EditRow label="IP Address">
+                  <div className="field">
+                    <input type="text" className="mono" value={current.ip_address || ''} onChange={e => set('ip_address', e.target.value)} placeholder="e.g. 192.168.1.10" />
+                  </div>
+                </EditRow>
+                <EditRow label="Internal DNS">
+                  <div className="field">
+                    <input type="text" className="mono" value={current.internal_dns || ''} onChange={e => set('internal_dns', e.target.value)} placeholder="e.g. server.local.example.com" />
+                  </div>
+                </EditRow>
+                <EditRow label="Tailscale IP">
+                  <div className="field">
+                    <input type="text" className="mono" value={current.tailscale_ip || ''} onChange={e => set('tailscale_ip', e.target.value)} placeholder="e.g. 100.x.y.z" />
+                  </div>
+                </EditRow>
+                <EditRow label="Tailscale DNS">
+                  <div className="field">
+                    <input type="text" className="mono" value={current.tailscale_dns || ''} onChange={e => set('tailscale_dns', e.target.value)} placeholder="e.g. host.ts.net" />
+                  </div>
+                </EditRow>
+                <EditRow label="MAC Address">
+                  <div className="field">
+                    <input type="text" className="mono" value={current.mac_address || ''} onChange={e => set('mac_address', e.target.value)} placeholder="e.g. AA:BB:CC:DD:EE:FF" />
+                  </div>
+                </EditRow>
+              </div>
+            ) : (
+              <dl className="detail-dl">
+                <DetailRow label="IP Address">{textOrDash(current.ip_address, true)}</DetailRow>
+                <DetailRow label="Internal DNS">{textOrDash(current.internal_dns, true)}</DetailRow>
+                <DetailRow label="Tailscale IP">{textOrDash(current.tailscale_ip, true)}</DetailRow>
+                <DetailRow label="Tailscale DNS">{textOrDash(current.tailscale_dns, true)}</DetailRow>
+                <DetailRow label="MAC Address">{textOrDash(current.mac_address, true)}</DetailRow>
+              </dl>
+            )}
+          </DetailSection>
+
+          <DetailSection title="Hardware / OS">
+            {mode !== 'view' ? (
+              <div className="detail-edit-list">
+                <EditRow label="OS">
+                  <div className="field">
+                    <input type="text" value={current.os || ''} onChange={e => set('os', e.target.value)} />
+                  </div>
+                </EditRow>
+                <EditRow label="CPU">
+                  <div className="field">
+                    <input type="text" value={current.cpu || ''} onChange={e => set('cpu', e.target.value)} />
+                  </div>
+                </EditRow>
+                <EditRow label="RAM">
+                  <div className="field">
+                    <input type="text" value={current.ram || ''} onChange={e => set('ram', e.target.value)} />
+                  </div>
+                </EditRow>
+                <EditRow label="Disk">
+                  <div className="field">
+                    <input type="text" value={current.disk || ''} onChange={e => set('disk', e.target.value)} />
+                  </div>
+                </EditRow>
+              </div>
+            ) : (
+              <dl className="detail-dl">
+                <DetailRow label="OS">{textOrDash(current.os)}</DetailRow>
+                <DetailRow label="CPU">{textOrDash(current.cpu)}</DetailRow>
+                <DetailRow label="RAM">{textOrDash(current.ram)}</DetailRow>
+                <DetailRow label="Disk">{textOrDash(current.disk)}</DetailRow>
+              </dl>
+            )}
+          </DetailSection>
+
+          <DetailSection title="Attachments" plain>
+            <AttachmentsPanel
+              embedded
+              ownerType="tech_asset"
+              ownerId={current.id}
+              kind="attachment"
+              title="Attachments"
+              items={current.attachments || []}
+              onChanged={() => current.id && refreshCurrent(current.id)}
+              disabled={saving}
+            />
+          </DetailSection>
+
+          {current.id && (
+            <DetailSection
+              title="History"
+              plain
+              headerRight={<span>{historyLoading ? 'Loading...' : `${history.length} ${history.length === 1 ? 'entry' : 'entries'}`}</span>}
+            >
+              <HistoryPanel embedded entries={history} loading={historyLoading} />
+            </DetailSection>
+          )}
         </div>
-
-        <AttachmentsPanel
-          ownerType="tech_asset"
-          ownerId={current.id}
-          kind="attachment"
-          title="Attachments"
-          items={current.attachments || []}
-          onChanged={() => current.id && refreshCurrent(current.id)}
-          disabled={saving}
-        />
-
-        {current.id && <HistoryPanel entries={history} loading={historyLoading} />}
-      </DetailPage>}
+      )}
 
       <CsvImportModal
         open={importOpen}

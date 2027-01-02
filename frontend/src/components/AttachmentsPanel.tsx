@@ -4,7 +4,7 @@ import FilePicker from './FilePicker'
 import type { Attachment } from '../types'
 
 export default function AttachmentsPanel({
-  ownerType, ownerId, kind, title, accept, items, onChanged, disabled
+  ownerType, ownerId, kind, title, accept, items, onChanged, disabled, embedded = false
 }: {
   ownerType: 'home_asset' | 'tech_asset'
   ownerId?: number
@@ -14,6 +14,7 @@ export default function AttachmentsPanel({
   items: Attachment[]
   onChanged: () => void
   disabled?: boolean
+  embedded?: boolean
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [busy, setBusy] = useState(false)
@@ -58,8 +59,8 @@ export default function AttachmentsPanel({
   const filtered = items.filter(i => i.kind === kind)
 
   return (
-    <div className="attachments-block">
-      <h3>{title}</h3>
+    <div className={embedded ? 'attachments-block attachments-embedded' : 'attachments-block'}>
+      {!embedded && <h3>{title}</h3>}
       {!ownerId && <div className="muted">Save this entry first to upload files.</div>}
       {ownerId && (
         <div className="upload-row">

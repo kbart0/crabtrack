@@ -8,9 +8,10 @@ type Props = {
   disabled?: boolean
   required?: boolean
   placeholder?: string
+  hideLabel?: boolean
 }
 
-export default function CreatableSelect({ label, value, options, onChange, disabled, required, placeholder }: Props) {
+export default function CreatableSelect({ label, value, options, onChange, disabled, required, placeholder, hideLabel = false }: Props) {
   const [adding, setAdding] = React.useState(false)
   const [custom, setCustom] = React.useState('')
   const allOptions = React.useMemo(() => {
@@ -21,7 +22,7 @@ export default function CreatableSelect({ label, value, options, onChange, disab
 
   return (
     <label className="field">
-      <span className="field-label">{label}{required ? ' *' : ''}</span>
+      {!hideLabel && <span className="field-label">{label}{required ? ' *' : ''}</span>}
       <div className="creatable-select">
         <select className="field-select"
           disabled={!!disabled}

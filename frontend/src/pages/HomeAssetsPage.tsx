@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api/client'
-import DetailPage from '../components/DetailPage'
+import { DetailSection, DetailRow, EditRow } from '../components/DetailSection'
 import CreatableSelect from '../components/CreatableSelect'
 import HistoryPanel from '../components/HistoryPanel'
 import AttachmentsPanel from '../components/AttachmentsPanel'
@@ -38,8 +38,29 @@ function fmtMoney(v?: number | null) {
   if (Number.isNaN(n)) return '-'
   return n.toLocaleString(undefined, { style: 'currency', currency: 'USD' })
 }
-function fmtDate(v?: string | null) { return v ? v : '-' }
-function display(v?: string | null) { return v && String(v).trim() ? v : '-' }
+function fmtDate(v?: string | null) {
+  if (!v) return '-'
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v)
+  return m ? `${m[2]}/${m[3]}/${m[1]}` : v
+}
+function fmtDateTime(iso?: string | null) {
+  if (!iso) return '-'
+  const d = new Date(iso.endsWith('Z') ? iso : iso + 'Z')
+  if (Number.isNaN(d.getTime())) return iso
+  return d.toLocaleString(undefined, {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: 'numeric',
+    minute: '2-digit',
+  })
+}
+function textOrDash(v?: string | null) {
+  return v && String(v).trim() ? v : <span className="muted">-</span>
+}
+function dateOrDash(v?: string | null) {
+  return v ? fmtDate(v) : <span className="muted">-</span>
+}
 
 export default function HomeAssetsPage({ meta, onMetaRefresh, openItemId, openNonce, onOpenConsumed }: Props) {
   const [items, setItems] = useState<HomeAsset[]>([])
@@ -248,8 +269,9 @@ export default function HomeAssetsPage({ meta, onMetaRefresh, openItemId, openNo
     setCurrent(c => ({ ...c, [key]: value }))
   }
 
-  const modalTitle = mode === 'create' ? 'Add Home Asset' : (mode === 'edit' ? `Edit: ${current.name || 'Home Asset'}` : (current.name || 'Home Asset'))
   const canEdit = mode !== 'view'
+  const detailHeading = current.name && current.name.trim() ? current.name : (mode === 'create' ? 'New Home Asset' : 'Home Asset')
+  const purchasePriceText = fmtMoney(current.purchase_price)
 
   return (
     <div>
@@ -320,132 +342,208 @@ export default function HomeAssetsPage({ meta, onMetaRefresh, openItemId, openNo
       </div>
       </>)}
 
-      {detailOpen && <DetailPage
-        title={modalTitle}
-        subtitle="Home Assets"
-        onBack={() => { if (!saving) setDetailOpen(false) }}
-        headerActions={mode === 'view' ? (
-          <>
-            <button className="btn btn-primary btn-small" onClick={() => setMode('edit')}>Edit</button>
-            <button className="btn btn-secondary btn-small" onClick={() => archiveToggle()} disabled={saving}>{current.archived ? 'Unarchive' : 'Archive'}</button>
-            <button className="btn btn-danger btn-small" onClick={remove} disabled={saving}>Delete</button>
-          </>
-        ) : (
-          <>
-            <button className="btn btn-secondary btn-small" onClick={() => { if (mode === 'create') setDetailOpen(false); else { setMode('view'); if (current.id) refreshCurrent(current.id) } }} disabled={saving}>Cancel</button>
-            <button className="btn btn-primary btn-small" onClick={save} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
-          </>
-        )}
-      >
-        {error && <div className="error-banner">{error}</div>}
-        {modalError && <div className="error-banner">{modalError}</div>}
-        <div className="form-grid">
-          <label className="field">
-            <span className="field-label">Name *</span>
-            <input type="text" disabled={!canEdit} value={current.name} onChange={e => set('name', e.target.value)} />
-          </label>
-          <CreatableSelect label="Category" required value={current.category} options={meta.home_assets.category} disabled={!canEdit} onChange={v => set('category', v)} />
-          <CreatableSelect label="Location" required value={current.location} options={meta.home_assets.location} disabled={!canEdit} onChange={v => set('location', v)} />
-          <label className="field">
-            <span className="field-label">Make</span>
-            <input type="text" disabled={!canEdit} value={current.make || ''} onChange={e => set('make', e.target.value)} />
-          </label>
-          <label className="field">
-            <span className="field-label">Model</span>
-            <input type="text" disabled={!canEdit} value={current.model || ''} onChange={e => set('model', e.target.value)} />
-          </label>
-          <label className="field">
-            <span className="field-label">Style</span>
-            <input type="text" disabled={!canEdit} value={current.style || ''} onChange={e => set('style', e.target.value)} />
-          </label>
-          <label className="field">
-            <span className="field-label">Serial Number</span>
-            <input type="text" className="mono" disabled={!canEdit} value={current.serial_number || ''} onChange={e => set('serial_number', e.target.value)} />
-          </label>
-          <label className="field">
-            <span className="field-label">Purchased From</span>
-            <input type="text" disabled={!canEdit} value={current.purchased_from || ''} onChange={e => set('purchased_from', e.target.value)} />
-          </label>
-          <label className="field">
-            <span className="field-label">Purchase Price (USD)</span>
-            <input disabled={!canEdit} type="number" step="0.01" min="0" value={current.purchase_price ?? ''} onChange={e => set('purchase_price', e.target.value === '' ? null : Number(e.target.value))} />
-          </label>
-          <label className="field">
-            <span className="field-label">Purchase Date</span>
-            <input
-              disabled={!canEdit}
-              type="date"
-              className={!canEdit && !current.purchase_date ? 'date-view-empty' : undefined}
-              value={current.purchase_date || ''}
-              onChange={e => set('purchase_date', e.target.value)}
-            />
-          </label>
-
-          <div className="field">
-            <span className="field-label">Lifetime Warranty</span>
-            <label className="checkbox-row" style={{paddingTop: 0}}>
-              <input type="checkbox" disabled={!canEdit} checked={!!current.lifetime_warranty} onChange={e => set('lifetime_warranty', e.target.checked)} />
-              <span>This item has a lifetime warranty</span>
-            </label>
+      {detailOpen && (
+        <div className="detail-view-shell">
+          <div className="detail-topbar">
+            <div className="detail-topbar-left">
+              <button className="btn btn-secondary btn-small" type="button" onClick={() => { if (!saving) setDetailOpen(false) }} disabled={saving}>← Back</button>
+              <span className="detail-topbar-section">Home Assets</span>
+            </div>
+            <div className="detail-topbar-actions">
+              {mode === 'view' ? (
+                <>
+                  <button className="btn btn-primary btn-small" type="button" onClick={() => setMode('edit')}>Edit</button>
+                  <button className="btn btn-secondary btn-small" type="button" onClick={() => archiveToggle()} disabled={saving}>{current.archived ? 'Unarchive' : 'Archive'}</button>
+                  <button className="btn btn-danger btn-small" type="button" onClick={remove} disabled={saving}>Delete</button>
+                </>
+              ) : (
+                <>
+                  <button className="btn btn-secondary btn-small" type="button" onClick={() => { if (mode === 'create') setDetailOpen(false); else { setMode('view'); if (current.id) refreshCurrent(current.id) } }} disabled={saving}>Cancel</button>
+                  <button className="btn btn-primary btn-small" type="button" onClick={save} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
+                </>
+              )}
+            </div>
           </div>
 
-          {!current.lifetime_warranty && (
-            <label className="field">
-              <span className="field-label">Warranty Expires</span>
-              <input
-                disabled={!canEdit}
-                type="date"
-                className={!canEdit && !current.warranty_expires ? 'date-view-empty' : undefined}
-                value={current.warranty_expires || ''}
-                onChange={e => set('warranty_expires', e.target.value)}
-              />
-            </label>
-          )}
+          {error && <div className="error-banner">{error}</div>}
+          {modalError && <div className="error-banner">{modalError}</div>}
 
-          <label className="field full">
-            <span className="field-label">Warranty Details</span>
-            <textarea disabled={!canEdit} value={current.warranty_details || ''} onChange={e => set('warranty_details', e.target.value)} />
-          </label>
+          <section className="detail-card detail-title-card">
+            <div className="detail-title-info">
+              <div className="detail-title-eyebrow">{mode === 'create' ? 'New Home Asset' : 'Home Asset'}</div>
+              <h2 className="detail-title-name">{detailHeading}</h2>
+              <div className="detail-timestamps">
+                <span><span className="detail-ts-label">Created:</span> {fmtDateTime(current.created_at)}</span>
+                <span className="detail-ts-sep" aria-hidden="true">•</span>
+                <span><span className="detail-ts-label">Updated:</span> {fmtDateTime(current.updated_at)}</span>
+              </div>
+            </div>
+            <div className="detail-title-status">
+              <StatusPill archived={!!current.archived} />
+            </div>
+          </section>
 
-          <label className="field full">
-            <span className="field-label">URL</span>
-            {mode === 'view' ? (
-              <div className="readonly-link mono">
-                {current.url ? <a href={current.url} target="_blank" rel="noopener noreferrer">{current.url}</a> : <span className="muted">-</span>}
+          <DetailSection title="Details">
+            {canEdit ? (
+              <div className="detail-edit-list">
+                <EditRow label="Name *">
+                  <div className="field">
+                    <input type="text" value={current.name} onChange={e => set('name', e.target.value)} />
+                  </div>
+                </EditRow>
+                <EditRow label="Category *">
+                  <CreatableSelect hideLabel label="Category" required value={current.category} options={meta.home_assets.category} onChange={v => set('category', v)} />
+                </EditRow>
+                <EditRow label="Location *">
+                  <CreatableSelect hideLabel label="Location" required value={current.location} options={meta.home_assets.location} onChange={v => set('location', v)} />
+                </EditRow>
+                <EditRow label="Make">
+                  <div className="field">
+                    <input type="text" value={current.make || ''} onChange={e => set('make', e.target.value)} />
+                  </div>
+                </EditRow>
+                <EditRow label="Model">
+                  <div className="field">
+                    <input type="text" value={current.model || ''} onChange={e => set('model', e.target.value)} />
+                  </div>
+                </EditRow>
+                <EditRow label="Style">
+                  <div className="field">
+                    <input type="text" value={current.style || ''} onChange={e => set('style', e.target.value)} />
+                  </div>
+                </EditRow>
+                <EditRow label="Serial Number">
+                  <div className="field">
+                    <input type="text" className="mono" value={current.serial_number || ''} onChange={e => set('serial_number', e.target.value)} />
+                  </div>
+                </EditRow>
+                <EditRow label="Notes" top>
+                  <div className="field">
+                    <textarea value={current.notes || ''} onChange={e => set('notes', e.target.value)} />
+                  </div>
+                </EditRow>
               </div>
             ) : (
-              <input disabled={!canEdit} type="url" placeholder={canEdit ? 'https://...' : undefined} value={current.url || ''} onChange={e => set('url', e.target.value)} />
+              <dl className="detail-dl">
+                <DetailRow label="Name">{textOrDash(current.name)}</DetailRow>
+                <DetailRow label="Category"><CategoryPill category={current.category} scope="home_assets" /></DetailRow>
+                <DetailRow label="Location"><LocationPill location={current.location} scope="home_assets" /></DetailRow>
+                <DetailRow label="Make">{textOrDash(current.make)}</DetailRow>
+                <DetailRow label="Model">{textOrDash(current.model)}</DetailRow>
+                <DetailRow label="Style">{textOrDash(current.style)}</DetailRow>
+                <DetailRow label="Serial Number">{current.serial_number ? <span className="mono">{current.serial_number}</span> : <span className="muted">-</span>}</DetailRow>
+                <DetailRow label="Notes" top>{textOrDash(current.notes)}</DetailRow>
+              </dl>
             )}
-          </label>
+          </DetailSection>
 
-          <label className="field full">
-            <span className="field-label">Notes</span>
-            <textarea disabled={!canEdit} value={current.notes || ''} onChange={e => set('notes', e.target.value)} />
-          </label>
+          <DetailSection title="Purchase">
+            {canEdit ? (
+              <div className="detail-edit-list">
+                <EditRow label="Purchased From">
+                  <div className="field">
+                    <input type="text" value={current.purchased_from || ''} onChange={e => set('purchased_from', e.target.value)} />
+                  </div>
+                </EditRow>
+                <EditRow label="Purchase Price (USD)">
+                  <div className="field">
+                    <input type="number" step="0.01" min="0" value={current.purchase_price ?? ''} onChange={e => set('purchase_price', e.target.value === '' ? null : Number(e.target.value))} />
+                  </div>
+                </EditRow>
+                <EditRow label="Purchase Date">
+                  <div className="field">
+                    <input type="date" value={current.purchase_date || ''} onChange={e => set('purchase_date', e.target.value)} />
+                  </div>
+                </EditRow>
+                <EditRow label="URL">
+                  <div className="field">
+                    <input type="url" placeholder="https://..." value={current.url || ''} onChange={e => set('url', e.target.value)} />
+                  </div>
+                </EditRow>
+              </div>
+            ) : (
+              <dl className="detail-dl">
+                <DetailRow label="Purchased From">{textOrDash(current.purchased_from)}</DetailRow>
+                <DetailRow label="Purchase Price (USD)">{purchasePriceText === '-' ? <span className="muted">-</span> : purchasePriceText}</DetailRow>
+                <DetailRow label="Purchase Date">{dateOrDash(current.purchase_date)}</DetailRow>
+                <DetailRow label="URL" top>
+                  {current.url ? <a href={current.url} target="_blank" rel="noopener noreferrer" className="detail-link-value">{current.url}</a> : <span className="muted">-</span>}
+                </DetailRow>
+              </dl>
+            )}
+          </DetailSection>
+
+          <DetailSection title="Warranty">
+            {canEdit ? (
+              <div className="detail-edit-list">
+                <EditRow label="Lifetime Warranty">
+                  <div className="field">
+                    <label className="checkbox-row" style={{ paddingTop: 0 }}>
+                      <input type="checkbox" checked={!!current.lifetime_warranty} onChange={e => set('lifetime_warranty', e.target.checked)} />
+                      <span>This item has a lifetime warranty</span>
+                    </label>
+                  </div>
+                </EditRow>
+                {!current.lifetime_warranty && (
+                  <EditRow label="Warranty Expires">
+                    <div className="field">
+                      <input type="date" value={current.warranty_expires || ''} onChange={e => set('warranty_expires', e.target.value)} />
+                    </div>
+                  </EditRow>
+                )}
+                <EditRow label="Warranty Details" top>
+                  <div className="field">
+                    <textarea value={current.warranty_details || ''} onChange={e => set('warranty_details', e.target.value)} />
+                  </div>
+                </EditRow>
+              </div>
+            ) : (
+              <dl className="detail-dl">
+                <DetailRow label="Lifetime Warranty">{current.lifetime_warranty ? 'Yes' : 'No'}</DetailRow>
+                {!current.lifetime_warranty && <DetailRow label="Warranty Expires">{dateOrDash(current.warranty_expires)}</DetailRow>}
+                <DetailRow label="Warranty Details" top>{textOrDash(current.warranty_details)}</DetailRow>
+              </dl>
+            )}
+          </DetailSection>
+
+          <DetailSection title="Photos" plain>
+            <AttachmentsPanel
+              embedded
+              ownerType="home_asset"
+              ownerId={current.id}
+              kind="photo"
+              title="Photos"
+              accept="image/*"
+              items={current.attachments || []}
+              onChanged={() => current.id && refreshCurrent(current.id)}
+              disabled={saving}
+            />
+          </DetailSection>
+
+          <DetailSection title="Attachments" plain>
+            <AttachmentsPanel
+              embedded
+              ownerType="home_asset"
+              ownerId={current.id}
+              kind="attachment"
+              title="Attachments"
+              items={current.attachments || []}
+              onChanged={() => current.id && refreshCurrent(current.id)}
+              disabled={saving}
+            />
+          </DetailSection>
+
+          {current.id && (
+            <DetailSection
+              title="History"
+              plain
+              headerRight={<span>{historyLoading ? 'Loading...' : `${history.length} ${history.length === 1 ? 'entry' : 'entries'}`}</span>}
+            >
+              <HistoryPanel embedded entries={history} loading={historyLoading} />
+            </DetailSection>
+          )}
         </div>
-
-        <AttachmentsPanel
-          ownerType="home_asset"
-          ownerId={current.id}
-          kind="photo"
-          title="Photos"
-          accept="image/*"
-          items={current.attachments || []}
-          onChanged={() => current.id && refreshCurrent(current.id)}
-          disabled={saving}
-        />
-        <AttachmentsPanel
-          ownerType="home_asset"
-          ownerId={current.id}
-          kind="attachment"
-          title="Attachments"
-          items={current.attachments || []}
-          onChanged={() => current.id && refreshCurrent(current.id)}
-          disabled={saving}
-        />
-
-        {current.id && <HistoryPanel entries={history} loading={historyLoading} />}
-      </DetailPage>}
+      )}
 
       <CsvImportModal
         open={importOpen}

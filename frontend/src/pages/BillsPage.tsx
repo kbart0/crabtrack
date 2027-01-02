@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api/client'
-import DetailPage from '../components/DetailPage'
+import { DetailSection, DetailRow, EditRow, formatDetailDateTime, dateOrDash, textOrDash } from '../components/DetailSection'
 import CreatableSelect from '../components/CreatableSelect'
 import HistoryPanel from '../components/HistoryPanel'
 import DataMenu from '../components/DataMenu'
@@ -174,7 +174,7 @@ export default function BillsPage({ meta, onMetaRefresh, openItemId, openNonce, 
 
   const exportCsv = () => window.open(api.exportUrl('bills', { archived, q, sort, dir }), '_blank')
 
-  const modalTitle = mode === 'create' ? 'Add Bill' : (mode === 'edit' ? `Edit: ${current.name || 'Bill'}` : (current.name || 'Bill'))
+  const detailHeading = current.name && current.name.trim() ? current.name : (mode === 'create' ? 'New Bill' : 'Bill')
 
   return (
     <div>
@@ -247,63 +247,125 @@ export default function BillsPage({ meta, onMetaRefresh, openItemId, openNonce, 
       </div>
       </>)}
 
-      {detailOpen && <DetailPage
-        title={modalTitle}
-        subtitle="Bills"
-        onBack={() => { if (!saving) setDetailOpen(false) }}
-        headerActions={mode === 'view' ? (
-          <>
-            <button className="btn btn-primary btn-small" onClick={() => setMode('edit')}>Edit</button>
-            <button className="btn btn-secondary btn-small" onClick={() => archiveToggle()} disabled={saving}>{current.archived ? 'Unarchive' : 'Archive'}</button>
-            <button className="btn btn-danger btn-small" onClick={remove} disabled={saving}>Delete</button>
-          </>
-        ) : (
-          <>
-            <button className="btn btn-secondary btn-small" onClick={() => { if (mode === 'create') setDetailOpen(false); else { setMode('view'); if (current.id) refreshCurrent(current.id) } }} disabled={saving}>Cancel</button>
-            <button className="btn btn-primary btn-small" onClick={save} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
-          </>
-        )}
-      >
-        {error && <div className="error-banner">{error}</div>}
-        {modalError && <div className="error-banner">{modalError}</div>}
-        <div className="form-grid">
-          <label className="field">
-            <span className="field-label">Name *</span>
-            <input type="text" disabled={mode === 'view'} value={current.name} onChange={e => set('name', e.target.value)} />
-          </label>
-          <CreatableSelect label="Category" required value={current.category} options={meta.bills.category} disabled={mode === 'view'} onChange={v => set('category', v)} />
-
-          <label className="field">
-            <span className="field-label">Amount (USD) *</span>
-            <input disabled={mode === 'view'} type="number" step="0.01" min="0" value={current.amount ?? ''} onChange={e => set('amount', e.target.value === '' ? ('' as any) : Number(e.target.value))} />
-          </label>
-          <CreatableSelect label="Frequency" value={current.frequency} options={meta.bills.frequency} disabled={mode === 'view'} onChange={v => set('frequency', v)} />
-
-          <label className="field">
-            <span className="field-label">Renewal Date</span>
-            <input disabled={mode === 'view'} type="date" value={current.renewal_date || ''} onChange={e => set('renewal_date', e.target.value)} />
-          </label>
-          <label className="field">
-            <span className="field-label">Due Day (1-31)</span>
-            <input disabled={mode === 'view'} type="number" min={1} max={31} value={current.due_day ?? ''} onChange={e => set('due_day', e.target.value === '' ? null : Number(e.target.value))} />
-          </label>
-
-          <div className="field">
-            <span className="field-label">Autopay</span>
-            <label className="checkbox-row" style={{paddingTop: 0}}>
-              <input type="checkbox" disabled={mode === 'view'} checked={!!current.autopay} onChange={e => set('autopay', e.target.checked)} />
-              <span>Autopay enabled</span>
-            </label>
+      {detailOpen && (
+        <div className="detail-view-shell">
+          <div className="detail-topbar">
+            <div className="detail-topbar-left">
+              <button className="btn btn-secondary btn-small" type="button" onClick={() => { if (!saving) setDetailOpen(false) }} disabled={saving}>← Back</button>
+              <span className="detail-topbar-section">Bills</span>
+            </div>
+            <div className="detail-topbar-actions">
+              {mode === 'view' ? (
+                <>
+                  <button className="btn btn-primary btn-small" type="button" onClick={() => setMode('edit')}>Edit</button>
+                  <button className="btn btn-secondary btn-small" type="button" onClick={() => archiveToggle()} disabled={saving}>{current.archived ? 'Unarchive' : 'Archive'}</button>
+                  <button className="btn btn-danger btn-small" type="button" onClick={remove} disabled={saving}>Delete</button>
+                </>
+              ) : (
+                <>
+                  <button className="btn btn-secondary btn-small" type="button" onClick={() => { if (mode === 'create') setDetailOpen(false); else { setMode('view'); if (current.id) refreshCurrent(current.id) } }} disabled={saving}>Cancel</button>
+                  <button className="btn btn-primary btn-small" type="button" onClick={save} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
+                </>
+              )}
+            </div>
           </div>
 
-          <label className="field full">
-            <span className="field-label">Notes</span>
-            <textarea disabled={mode === 'view'} value={current.notes || ''} onChange={e => set('notes', e.target.value)} />
-          </label>
-        </div>
+          {error && <div className="error-banner">{error}</div>}
+          {modalError && <div className="error-banner">{modalError}</div>}
 
-        {current.id && <HistoryPanel entries={history} loading={historyLoading} />}
-      </DetailPage>}
+          <section className="detail-card detail-title-card">
+            <div className="detail-title-info">
+              <div className="detail-title-eyebrow detail-eyebrow-bills">{mode === 'create' ? 'New Bill' : 'Bill'}</div>
+              <h2 className="detail-title-name">{detailHeading}</h2>
+              <div className="detail-timestamps">
+                <span><span className="detail-ts-label">Created:</span> {formatDetailDateTime(current.created_at)}</span>
+                <span className="detail-ts-sep" aria-hidden="true">•</span>
+                <span><span className="detail-ts-label">Updated:</span> {formatDetailDateTime(current.updated_at)}</span>
+              </div>
+            </div>
+            <div className="detail-title-status">
+              <StatusPill archived={!!current.archived} />
+            </div>
+          </section>
+
+          <DetailSection title="Details">
+            {mode !== 'view' ? (
+              <div className="detail-edit-list">
+                <EditRow label="Name *">
+                  <div className="field">
+                    <input type="text" value={current.name} onChange={e => set('name', e.target.value)} />
+                  </div>
+                </EditRow>
+                <EditRow label="Category *">
+                  <CreatableSelect hideLabel label="Category" required value={current.category} options={meta.bills.category} onChange={v => set('category', v)} />
+                </EditRow>
+                <EditRow label="Amount (USD) *">
+                  <div className="field">
+                    <input type="number" step="0.01" min="0" value={current.amount ?? ''} onChange={e => set('amount', e.target.value === '' ? ('' as any) : Number(e.target.value))} />
+                  </div>
+                </EditRow>
+                <EditRow label="Notes" top>
+                  <div className="field">
+                    <textarea value={current.notes || ''} onChange={e => set('notes', e.target.value)} />
+                  </div>
+                </EditRow>
+              </div>
+            ) : (
+              <dl className="detail-dl">
+                <DetailRow label="Name">{textOrDash(current.name)}</DetailRow>
+                <DetailRow label="Category"><CategoryPill category={current.category} scope="bills" /></DetailRow>
+                <DetailRow label="Amount (USD)">{fmtMoney(current.amount)}</DetailRow>
+                <DetailRow label="Notes" top>{textOrDash(current.notes)}</DetailRow>
+              </dl>
+            )}
+          </DetailSection>
+
+          <DetailSection title="Billing Schedule">
+            {mode !== 'view' ? (
+              <div className="detail-edit-list">
+                <EditRow label="Frequency">
+                  <CreatableSelect hideLabel label="Frequency" value={current.frequency} options={meta.bills.frequency} onChange={v => set('frequency', v)} />
+                </EditRow>
+                <EditRow label="Due Day (1-31)">
+                  <div className="field">
+                    <input type="number" min={1} max={31} value={current.due_day ?? ''} onChange={e => set('due_day', e.target.value === '' ? null : Number(e.target.value))} />
+                  </div>
+                </EditRow>
+                <EditRow label="Renewal Date">
+                  <div className="field">
+                    <input type="date" value={current.renewal_date || ''} onChange={e => set('renewal_date', e.target.value)} />
+                  </div>
+                </EditRow>
+                <EditRow label="Autopay">
+                  <div className="field">
+                    <label className="checkbox-row" style={{ paddingTop: 0 }}>
+                      <input type="checkbox" checked={!!current.autopay} onChange={e => set('autopay', e.target.checked)} />
+                      <span>Autopay enabled</span>
+                    </label>
+                  </div>
+                </EditRow>
+              </div>
+            ) : (
+              <dl className="detail-dl">
+                <DetailRow label="Frequency"><FrequencyPill frequency={current.frequency} /></DetailRow>
+                <DetailRow label="Due Day (1-31)">{current.due_day !== null && current.due_day !== undefined ? current.due_day : <span className="muted">-</span>}</DetailRow>
+                <DetailRow label="Renewal Date">{dateOrDash(current.renewal_date)}</DetailRow>
+                <DetailRow label="Autopay"><AutopayPill autopay={!!current.autopay} /></DetailRow>
+              </dl>
+            )}
+          </DetailSection>
+
+          {current.id && (
+            <DetailSection
+              title="History"
+              plain
+              headerRight={<span>{historyLoading ? 'Loading...' : `${history.length} ${history.length === 1 ? 'entry' : 'entries'}`}</span>}
+            >
+              <HistoryPanel embedded entries={history} loading={historyLoading} />
+            </DetailSection>
+          )}
+        </div>
+      )}
 
       <CsvImportModal
         open={importOpen}

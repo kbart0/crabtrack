@@ -1,10 +1,23 @@
 # Changelog
 
+## 1.7.0
+- Rolled out the card-section detail layout (Homebox-inspired structure with Crab Track's existing buttons, theme, and pill styles) to **Home Assets**, **Tech Assets**, and **Bills**:
+  - Top navigation bar keeps the existing `← Back` button on the left (with module label) and `Edit`, `Archive`/`Unarchive`, `Delete` (view) or `Cancel`, `Save` (edit/create) on the right, all `btn-small` with standard Crab Track styling
+  - Title card shows a module-colored eyebrow label (orange for Home, blue for Tech, green for Bills), the asset/hostname/bill name, **Created** and **Updated** dates and times (`MM/DD/YYYY, h:mm AM/PM`), and the Active/Archived status pill on the right
+  - Separate collapsible cards (expanded by default; click the header title/chevron to collapse or expand):
+    - **Home Assets**: **Details** (Name, Category, Location, Make, Model, Style, Serial Number, Notes), **Purchase** (Purchased From, Purchase Price, Purchase Date, URL), **Warranty** (Lifetime Warranty, Warranty Expires when not lifetime, Warranty Details), **Photos**, **Attachments**, **History**
+    - **Tech Assets**: **Details** (Hostname, Category, Location, Make, Model, Serial Number, Notes), **Network** (IP Address, Internal DNS, Tailscale IP, Tailscale DNS, MAC Address), **Hardware / OS** (OS, CPU, RAM, Disk), **Attachments**, **History**
+    - **Bills**: **Details** (Name, Category, Amount, Notes), **Billing Schedule** (Frequency, Due Day, Renewal Date, Autopay), **History** (Bills do not use attachments)
+  - Pills in view mode: Category (`CategoryPill`), Location (`LocationPill`), Frequency (`FrequencyPill`), Autopay (`AutopayPill`), and Status (`StatusPill`) — all honoring custom colors from Customization settings
+  - View mode uses clean label-left / value-right rows instead of disabled input boxes, with dates formatted `MM/DD/YYYY` so no `mm/dd/yyyy` browser helper text or calendar icons appear in view mode
+  - Edit/create mode keeps inputs, dropdowns (`CreatableSelect`), checkboxes, and edit-only placeholders in the same aligned left/right rows
+  - **History** card shows an entry count in its header (or `Loading...`) with the full change history expanded inside
+
 ## 1.6.2
 - Split **Settings** into two sidebar sub-pages (like Assets): **Customization** and **Backup & Restore**
 - **Customization** (`Settings → Customization`) keeps the category/location pick lists, rename/remove controls, pill color customization, and **Reset All Colors** (no backup/restore UI)
 - **Backup & Restore** (`Settings → Backup & Restore`) is now a dedicated page containing only the full-app backup download and restore workflow
-- Added Settings sub-navigation icons and active-state handling for the new sub-pages; mobile sidebar behavior reuses the existing collapsible group styling
+- Added Settings sub-navigation icons and active-state handling for the new sub-pages; mobile sidebar behavior reuses the existing collapsible group styling; Settings sub-menu starts collapsed by default
 
 ## 1.6.1
 - Fixed a layout overflow bug that caused extra white space / horizontal overflow to the right of the screen (most noticeable on the Settings page)

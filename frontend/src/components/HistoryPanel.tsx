@@ -15,8 +15,48 @@ function fmtVal(v: any) {
   return String(v)
 }
 
-export default function HistoryPanel({ entries, loading }: { entries: HistoryEntry[]; loading?: boolean }) {
+function HistoryList({ entries, loading }: { entries: HistoryEntry[]; loading?: boolean }) {
+  return (
+    <>
+      {loading && <div className="muted">Loading history...</div>}
+      {!loading && entries.length === 0 && <div className="muted">No history yet.</div>}
+      {!loading && entries.map((h) => (
+        <div className="history-entry" key={h.id}>
+          <div className="history-meta">
+            <span className="history-action">{h.action}</span>
+            <span>{fmtWhen(h.changed_at)}</span>
+          </div>
+          {h.changes && h.changes.length > 0 ? (
+            <ul className="diff-list">
+              {h.changes.map((c, idx) => (
+                <li key={idx}>
+                  <span className="diff-field">{c.field}</span>:{' '}
+                  <span className="diff-old mono">{fmtVal(c.old)}</span>
+                  <span className="diff-arrow">→</span>
+                  <span className="diff-new mono">{fmtVal(c.new)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="muted" style={{ fontSize: 13 }}>No field-level changes recorded.</div>
+          )}
+        </div>
+      ))}
+    </>
+  )
+}
+
+export default function HistoryPanel({ entries, loading, embedded = false }: { entries: HistoryEntry[]; loading?: boolean; embedded?: boolean }) {
   const [open, setOpen] = useState(false)
+
+  if (embedded) {
+    return (
+      <div className="history-list history-list-embedded">
+        <HistoryList entries={entries} loading={loading} />
+      </div>
+    )
+  }
+
   return (
     <div className="history-block">
       <button type="button" className="history-toggle" onClick={() => setOpen(o => !o)}>
@@ -24,30 +64,7 @@ export default function HistoryPanel({ entries, loading }: { entries: HistoryEnt
       </button>
       {open && (
         <div className="history-list">
-          {loading && <div className="muted">Loading history...</div>}
-          {!loading && entries.length === 0 && <div className="muted">No history yet.</div>}
-          {!loading && entries.map((h) => (
-            <div className="history-entry" key={h.id}>
-              <div className="history-meta">
-                <span className="history-action">{h.action}</span>
-                <span>{fmtWhen(h.changed_at)}</span>
-              </div>
-              {h.changes && h.changes.length > 0 ? (
-                <ul className="diff-list">
-                  {h.changes.map((c, idx) => (
-                    <li key={idx}>
-                      <span className="diff-field">{c.field}</span>:{' '}
-                      <span className="diff-old mono">{fmtVal(c.old)}</span>
-                      <span className="diff-arrow">→</span>
-                      <span className="diff-new mono">{fmtVal(c.new)}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className="muted" style={{ fontSize: 13 }}>No field-level changes recorded.</div>
-              )}
-            </div>
-          ))}
+          <HistoryList entries={entries} loading={loading} />
         </div>
       )}
     </div>
